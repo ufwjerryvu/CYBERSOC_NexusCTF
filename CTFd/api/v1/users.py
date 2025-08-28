@@ -407,6 +407,38 @@ class UserPrivateFails(Resource):
         return {"success": True, "data": data, "meta": {"count": count}}
 
 
+@users_namespace.route("/me/auth")
+class UserAuthStatus(Resource):
+    @users_namespace.doc(
+        description="Endpoint to check if the current user is authenticated",
+        responses={
+            200: ("Success", "APISimpleSuccessResponse"),
+            401: ("Unauthorized", "APISimpleErrorResponse"),
+        },
+    )
+    def get(self):
+        user = get_current_user()
+        if user:
+            return {
+                "success": True,
+                "data": {
+                    "authenticated": True,
+                    "user_id": user.id,
+                    "username": user.name,
+                    "type": user.type,
+                    "admin": is_admin()
+                }
+            }
+        else:
+            return {
+                "success": False,
+                "data": {
+                    "authenticated": False
+                },
+                "errors": {"": ["User not authenticated"]}
+            }, 401
+
+
 @users_namespace.route("/me/awards")
 @users_namespace.param("user_id", "User ID")
 class UserPrivateAwards(Resource):
