@@ -1,37 +1,271 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
-    <div class="container">
-      <h1>{% trans %}Join Team{% endtrans %}</h1>
+
+<style>
+:root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0,240,255,0.15);
+    --nx-glow: 0 0 40px rgba(0,240,255,0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--nx-bg);
+    color: var(--nx-text);
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.nx-page-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.nx-grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(0,240,255,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,240,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    animation: grid-move 20s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes grid-move {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.nx-form-wrapper {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    z-index: 10;
+}
+
+.nx-form-card {
+    background: linear-gradient(135deg, rgba(0,240,255,0.05), rgba(138,43,226,0.05));
+    border: 1px solid var(--nx-border);
+    border-radius: 32px;
+    padding: 4rem 3rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 
+        0 0 60px rgba(0,240,255,0.2),
+        inset 0 0 60px rgba(0,240,255,0.05);
+}
+
+.nx-title {
+    font-size: 3rem;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple), var(--nx-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glow-pulse 2s ease-in-out infinite;
+    letter-spacing: 2px;
+}
+
+@keyframes glow-pulse {
+    0%, 100% { filter: drop-shadow(0 0 25px rgba(0,240,255,0.5)); }
+    50% { filter: drop-shadow(0 0 35px rgba(138,43,226,0.6)); }
+}
+
+.nx-form-group {
+    margin-bottom: 2rem;
+}
+
+.nx-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--nx-cyan);
+    font-size: 0.875rem;
+    letter-spacing: 1.5px;
+    opacity: 0.9;
+}
+
+.nx-input {
+    width: 100%;
+    padding: 1.25rem 1.5rem;
+    background: rgba(0,0,0,0.4);
+    border: 2px solid rgba(0,240,255,0.2);
+    border-radius: 16px;
+    color: var(--nx-text);
+    font-size: 1.125rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+}
+
+.nx-input:focus {
+    border-color: var(--nx-cyan);
+    background: rgba(0,240,255,0.1);
+    box-shadow: 
+        0 0 0 4px rgba(0,240,255,0.1),
+        inset 0 0 20px rgba(0,240,255,0.05);
+    transform: translateY(-2px);
+}
+
+.nx-input::placeholder {
+    color: rgba(148,163,184,0.5);
+}
+
+.nx-button-container {
+    margin-top: 3rem;
+}
+
+.nx-btn-join {
+    width: 100%;
+    padding: 1rem 1rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 
+        0 10px 30px rgba(0,240,255,0.4),
+        inset 0 0 20px rgba(255,255,255,0.1);
+}
+
+.nx-btn-join::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+}
+
+.nx-btn-join:hover {
+    transform: translateY(-3px);
+    box-shadow: 
+        0 15px 40px rgba(0,240,255,0.6),
+        inset 0 0 30px rgba(255,255,255,0.2);
+}
+
+.nx-btn-join:hover::before {
+    left: 100%;
+}
+
+.nx-btn-join:active {
+    transform: translateY(-1px);
+}
+
+.nx-floating-particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.nx-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--nx-cyan);
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: float-up 10s linear infinite;
+}
+
+@keyframes float-up {
+    0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.6;
+    }
+    90% {
+        opacity: 0.6;
+    }
+    100% {
+        transform: translateY(-100vh) translateX(100px);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .nx-form-card {
+        padding: 3rem 2rem;
+    }
+    
+    .nx-title {
+        font-size: 2.5rem;
+    }
+    
+    .nx-btn-join {
+        font-size: 1.125rem;
+        padding: 1.25rem 1.5rem;
+    }
+}
+</style>
+
+<div class="nx-page-container">
+    <div class="nx-grid-bg"></div>
+    
+    <div class="nx-floating-particles">
+        <div class="nx-particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="nx-particle" style="left: 30%; animation-delay: 2s;"></div>
+        <div class="nx-particle" style="left: 50%; animation-delay: 4s;"></div>
+        <div class="nx-particle" style="left: 70%; animation-delay: 6s;"></div>
+        <div class="nx-particle" style="left: 90%; animation-delay: 8s;"></div>
     </div>
-  </div>
-  <div class="container">
-    <div class="row">
-      <div class="col-md-8 col-lg-6 offset-md-2 offset-lg-3">
+    
+    <div class="nx-form-wrapper">
         {% include "components/errors.html" %}
-
-        {% with form = Forms.teams.TeamJoinForm() %}
-          <form method="POST">
-            <div class="mb-3">
-              {{ form.name.label(class="form-label") }}
-              {{ form.name(class="form-control") }}
-            </div>
-
-            <div class="mb-3">
-              {{ form.password.label(class="form-label") }}
-              {{ form.password(class="form-control") }}
-            </div>
-
-            <div class="row pt-3">
-              <div class="col-md-12">
-                {{ form.submit(class="btn btn-success float-end px-4") }}
-              </div>
-            </div>
-            {{ form.nonce() }}
-          </form>
-        {% endwith %}
-      </div>
+        
+        <div class="nx-form-card">
+            <h1 class="nx-title">Join Faction</h1>
+            
+            {% with form = Forms.teams.TeamJoinForm() %}
+                <form method="POST">
+                    <div class="nx-form-group">
+                        <label class="nx-label">Team Name</label>
+                        {{ form.name(class="nx-input", placeholder="Enter faction name") }}
+                    </div>
+                    
+                    <div class="nx-form-group">
+                        <label class="nx-label">Team Password</label>
+                        {{ form.password(class="nx-input", placeholder="Enter secure password") }}
+                    </div>
+                    
+                    <div class="nx-button-container">
+                        <button type="submit" class="nx-btn-join">Join Now</button>
+                    </div>
+                    {{ form.nonce() }}
+                </form>
+            {% endwith %}
+        </div>
     </div>
-  </div>
+</div>
+
 {% endblock %}

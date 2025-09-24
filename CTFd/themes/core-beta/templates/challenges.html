@@ -1,75 +1,516 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
-    <div class="container">
-      <h1>
-        {% trans %}Challenges{% endtrans %}
-      </h1>
-    </div>
-  </div>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-  <div class="container">
+  :root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0, 240, 255, 0.15);
+    --nx-glow: 0 0 40px rgba(0, 240, 255, 0.3);
+    --nx-glow-purple: 0 0 40px rgba(138, 43, 226, 0.3);
+  }
+
+  body {
+    background: var(--nx-bg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--nx-text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  .nx-bg-grid {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 0;
+  }
+
+  .nx-floating-shapes {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .nx-shape {
+    position: absolute;
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    opacity: 0.3;
+    animation: float 20s infinite linear;
+  }
+
+  .nx-shape:nth-child(1) {
+    top: 10%;
+    left: 20%;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(0, 240, 255, 0.1);
+    animation-duration: 25s;
+  }
+
+  .nx-shape:nth-child(2) {
+    top: 60%;
+    left: 70%;
+    width: 150px;
+    height: 150px;
+    background: rgba(138, 43, 226, 0.1);
+    animation-delay: -5s;
+    transform: rotate(45deg);
+  }
+
+  .nx-shape:nth-child(3) {
+    top: 30%;
+    left: 50%;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 0, 255, 0.1);
+    animation-delay: -10s;
+    animation-duration: 30s;
+  }
+
+  @keyframes float {
+
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg) translateX(0);
+    }
+
+    25% {
+      transform: translateY(-20px) rotate(5deg) translateX(10px);
+    }
+
+    50% {
+      transform: translateY(0) rotate(0deg) translateX(20px);
+    }
+
+    75% {
+      transform: translateY(20px) rotate(-5deg) translateX(10px);
+    }
+  }
+
+  .nx-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .nx-header {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(138, 43, 226, 0.1));
+    border-bottom: 1px solid var(--nx-border);
+    padding: 2rem 0;
+    margin-bottom: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nx-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--nx-cyan), transparent);
+    animation: headerScan 3s linear infinite;
+  }
+
+  @keyframes headerScan {
+    to {
+      left: 100%;
+    }
+  }
+
+  .nx-title {
+    font-size: 3rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff00ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0, 240, 255, 0.5));
+    display: inline-block;
+  }
+
+  /* Categories */
+  .nx-category {
+    background: var(--nx-bg-card);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .nx-category:hover {
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.2), 0 0 60px rgba(138, 43, 226, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .nx-category-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Challenge Cards */
+  .nx-challenge-card {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--nx-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .nx-challenge-card:hover {
+    border-color: var(--nx-cyan);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+    transform: translateY(-5px);
+    background: rgba(0, 240, 255, 0.05);
+  }
+
+  .nx-challenge-card.challenge-solved {
+    border-color: var(--nx-cyan) !important;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(0, 240, 255, 0.05)) !important;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2) !important;
+  }
+
+  .nx-challenge-card.challenge-solved:hover {
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.4), 0 0 40px rgba(0, 240, 255, 0.2) !important;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 240, 255, 0.1)) !important;
+  }
+
+  .nx-challenge-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--nx-text);
+  }
+
+  .nx-challenge-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--nx-cyan);
+    margin-top: auto;
+  }
+
+  /* Bootstrap Modal Override Styles */
+  #challenge-window.modal {
+    backdrop-filter: blur(10px);
+  }
+
+  #challenge-window .modal-dialog {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+    max-width: 900px;
+    max-height: calc(100vh - 40px);
+    width: 90%;
+  }
+
+  #challenge-window .modal-dialog-centered {
+    display: flex;
+    align-items: center;
+    min-height: calc(100vh - 3.5rem);
+  }
+
+  #challenge-window .modal-content {
+    max-height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #challenge-window .modal-header {
+    border-bottom: 1px solid var(--nx-border);
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(138, 43, 226, 0.1));
+    padding: 1.5rem;
+  }
+
+  #challenge-window .btn-close {
+    color: var(--nx-text);
+    opacity: 0.8;
+    filter: invert(1);
+  }
+
+  #challenge-window .btn-close {
+    color: var(--nx-text);
+    opacity: 0.8;
+    filter: invert(1);
+    position: relative;
+    z-index: 1065;
+  }
+
+  #challenge-window .nav-tabs {
+    border-bottom: 1px solid var(--nx-border);
+    margin: 0 -1.5rem;
+    padding: 0 1.5rem;
+  }
+
+  #challenge-window .nav-link {
+    color: var(--nx-text-dim);
+    border: none;
+    background: transparent;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.3s ease;
+  }
+
+  #challenge-window .nav-link:hover {
+    color: var(--nx-cyan);
+    background: rgba(0, 240, 255, 0.1);
+  }
+
+  #challenge-window .nav-link.active {
+    color: var(--nx-cyan);
+    background: transparent;
+    border-bottom: 2px solid var(--nx-cyan);
+  }
+
+  #challenge-window .challenge-name {
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+  }
+
+  #challenge-window .challenge-value {
+    color: var(--nx-purple);
+    font-weight: bold;
+  }
+
+  #challenge-window .challenge-tag {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--nx-border);
+    color: var(--nx-cyan);
+  }
+
+  #challenge-window .challenge-desc {
+    color: var(--nx-text-dim);
+    line-height: 1.8;
+    display: block;
+    margin: 1rem 0;
+  }
+
+  #challenge-window .form-control {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--nx-border);
+    color: var(--nx-text);
+    border-radius: 8px;
+  }
+
+  #challenge-window .form-control:focus {
+    border-color: var(--nx-cyan);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    background: rgba(0, 240, 255, 0.15);
+    color: var(--nx-text);
+  }
+
+  #challenge-window .btn {
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  #challenge-window .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  }
+
+  #challenge-window .btn-outline-secondary {
+    background: transparent;
+    border: 1px solid var(--nx-border);
+    color: var(--nx-cyan);
+  }
+
+  #challenge-window .btn-outline-secondary:hover {
+    background: rgba(0, 240, 255, 0.1);
+    border-color: var(--nx-cyan);
+  }
+
+  #challenge-window .btn-file {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--nx-border);
+    color: var(--nx-cyan);
+  }
+
+  #challenge-window .btn-file:hover {
+    background: rgba(0, 240, 255, 0.2);
+    transform: scale(1.05);
+  }
+
+  .modal-backdrop {
+    z-index: 1040 !important;
+  }
+
+  #challenge-window.modal {
+    z-index: 1050 !important;
+  }
+
+  #challenge-window .modal-dialog {
+    z-index: 1055 !important;
+  }
+
+  #challenge-window .modal-content {
+    z-index: 1060 !important;
+    position: relative;
+  }
+
+  /* Loading spinner */
+  .nx-spinner-container {
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nx-spinner {
+    color: var(--nx-cyan);
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .nx-category {
+      padding: 1.5rem;
+    }
+
+    .nx-title {
+      font-size: 2rem;
+    }
+  }
+
+  .modal-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    pointer-events: none;
+  }
+
+  .modal-wrapper #challenge-window {
+    pointer-events: auto;
+  }
+</style>
+
+<!-- Background elements -->
+<div class="nx-bg-grid"></div>
+<div class="nx-floating-shapes">
+  <div class="nx-shape"></div>
+  <div class="nx-shape"></div>
+  <div class="nx-shape"></div>
+</div>
+
+<div x-data="ChallengeBoard" @load-challenges.window="loadChallenges()"
+  @load-challenge.window="loadChallenge($event.detail)">
+
+  <div class="nx-container">
+    <div class="nx-header">
+      <h1 class="nx-title">{% trans %}Challenges{% endtrans %}</h1>
+    </div>
+
     <div class="row">
       <div class="col-md-12">
         {% include "components/errors.html" %}
       </div>
     </div>
 
-    <div 
-      x-data="ChallengeBoard" 
-      @load-challenges.window="loadChallenges()" 
-      @load-challenge.window="loadChallenge($event.detail)"
-    >
-      <div
-          x-ref="challengeWindow" id="challenge-window" class="modal fade" tabindex="-1" role="dialog" x-data=""
-          x-html="$store.challenge.data.view"
-      ></div>
-
-      <div x-show="!loaded">
-        <div class="min-vh-50 d-flex align-items-center">
-          <div class="text-center w-100">
-            <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
-          </div>
-        </div>
-      </div>
-
-      <div x-show="loaded">
-        <template x-for="(category, idx) in getCategories()" :key="idx">
-          <div class="pt-5">
-            <div class="category-header mb-3">
-              <h3 x-text="category"></h3>
-            </div>
-
-            <div class="category-challenges d-flex flex-column">
-              <div class="challenges-row row">
-                <template x-for="(c, idx) in getChallenges(category)" :key="c.id">
-                  <div class="col-sm-6 col-md-4 col-lg-3 my-3">
-                    <button
-                        class="challenge-button btn btn-dark w-100 h-100"
-                        :class="[
-                          c.solved_by_me ? 'challenge-solved' : '',
-                          ...c.tags.map((tag) => `tag-${tag.value.replace(/ /g, '-')}`),
-                        ];"
-                        :value="c.id" @click="loadChallenge(c.id)"
-                    >
-
-                      <div class="challenge-inner my-3">
-                        <p x-text="c.name"></p>
-                        <span x-text="c.value"></span>
-                      </div>
-                    </button>
-                  </div>
-                </template>
-              </div>
-            </div>
-          </div>
-        </template>
+    <div x-show="!loaded" class="nx-spinner-container">
+      <div class="text-center w-100">
+        <i class="fas fa-circle-notch fa-spin fa-3x fa-fw nx-spinner"></i>
       </div>
     </div>
+
+    <div x-show="loaded">
+      <template x-for="(category, idx) in getCategories()" :key="idx">
+        <div class="nx-category">
+          <h3 class="nx-category-title" x-text="category"></h3>
+
+          <div class="row">
+            <template x-for="(c, idx) in getChallenges(category)" :key="c.id">
+              <div class="col-sm-6 col-md-4 col-lg-3 mb-3">
+                <button class="nx-challenge-card w-100 btn" :class="c.solved_by_me ? 'challenge-solved' : ''"
+                  @click="loadChallenge(c.id)">
+                  <div class="nx-challenge-inner">
+                    <p class="nx-challenge-name" x-text="c.name"></p>
+                    <span class="nx-challenge-value" x-text="c.value + ' points'"></span>
+                  </div>
+                </button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
   </div>
+
+  <!-- Modal is HERE: Outside nx-container but inside x-data scope -->
+  <div x-ref="challengeWindow" id="challenge-window" class="modal fade" tabindex="-1" role="dialog"
+    x-html="$store.challenge.data.view">
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
-  {{ Assets.js("assets/js/challenges.js") }}
+{{ Assets.js("assets/js/challenges.js") }}
+<script>
+  $('#challenge-window').on('show.bs.modal', function () {
+    $(this).find('.modal-dialog').addClass('modal-dialog-centered');
+  });
+</script>
 {% endblock %}

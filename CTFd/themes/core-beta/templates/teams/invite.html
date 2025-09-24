@@ -1,39 +1,264 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
+
+<style>
+:root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0,240,255,0.15);
+    --nx-glow: 0 0 40px rgba(0,240,255,0.3);
+}
+
+body {
+    background: var(--nx-bg);
+    color: var(--nx-text);
+    min-height: 100vh;
+}
+
+.nx-join-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2rem 0;
+}
+
+.nx-grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(0,240,255,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,240,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    animation: grid-move 20s linear infinite;
+    z-index: -1;
+}
+
+@keyframes grid-move {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.nx-join-card {
+    background: rgba(0,240,255,0.03);
+    border: 1px solid var(--nx-border);
+    border-radius: 24px;
+    padding: 3rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--nx-glow);
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+}
+
+.nx-join-title {
+    font-size: 2.5rem;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 20px rgba(0,240,255,0.3));
+}
+
+.nx-team-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(138,43,226,0.05));
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.nx-pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--nx-cyan);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0,240,255,0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(0,240,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,240,255,0); }
+}
+
+.nx-team-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--nx-cyan);
+    text-shadow: 0 0 10px rgba(0,240,255,0.5);
+}
+
+.nx-welcome-text {
+    text-align: center;
+    font-size: 1.25rem;
+    color: var(--nx-text);
+    margin-bottom: 1.5rem;
+}
+
+.nx-description {
+    text-align: center;
+    color: var(--nx-text-dim);
+    margin-bottom: 0.5rem;
+    line-height: 1.6;
+}
+
+.nx-alt-option {
+    text-align: center;
+    color: var(--nx-text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+}
+
+.nx-alt-option a {
+    color: var(--nx-cyan);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.nx-alt-option a:hover {
+    color: var(--nx-purple);
+    text-shadow: 0 0 5px rgba(138,43,226,0.5);
+}
+
+.nx-join-form {
+    margin-top: 1.5rem;
+}
+
+.nx-join-button {
+    width: 100%;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    color: white;
+    border: none;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,240,255,0.3);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.nx-join-button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.nx-join-button:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.nx-join-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,240,255,0.5);
+}
+
+.nx-join-button:active {
+    transform: translateY(0);
+}
+
+.nx-terminal-accent {
+    font-family: 'Courier New', monospace;
+    color: var(--nx-cyan);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .nx-join-card {
+        padding: 2rem;
+        margin: 1rem;
+    }
+    
+    .nx-join-title {
+        font-size: 2rem;
+    }
+    
+    .nx-team-name {
+        font-size: 1.25rem;
+    }
+    
+    .nx-welcome-text {
+        font-size: 1.1rem;
+    }
+}
+</style>
+
+<div class="nx-grid-bg"></div>
+
+<div class="nx-join-container">
     <div class="container">
-      <h1>{% trans %}Join Team{% endtrans %}</h1>
-    </div>
-  </div>
-  <div class="container">
-    <div class="row">
-      <div class="col-md-8 col-lg-6 offset-md-2 offset-lg-3">
-        {% include "components/errors.html" %}
+        <div class="row">
+            <div class="col-md-8 col-lg-6 offset-md-2 offset-lg-3">
+                {% include "components/errors.html" %}
+                
+                <div class="nx-join-card">
+                    <h1 class="nx-join-title">JOIN FACTION</h1>
+                    
+                    <div class="nx-team-badge">
+                        <span class="nx-pulse"></span>
+                        <span class="nx-team-name">{{ team.name }}</span>
+                    </div>
+                    
+                    <p class="nx-welcome-text">
+                        <span class="nx-terminal-accent">&gt;</span> Faction invitation detected
+                    </p>
+                    
+                    <p class="nx-description">
+                        You've been invited to join <strong>{{ team.name }}</strong> in the cosmic chaos.<br>
+                        Ready to hack the nexus together?
+                    </p>
+                    
+                    <p class="nx-alt-option">
+                        Prefer to lead your own crew? 
+                        <a href="{{ url_for('teams.new') }}">Initialize new faction</a>
+                    </p>
 
-        <p class="h3 text-center mt-md-4">
-          {% trans %}Welcome to{% endtrans %} <strong>{{ team.name }}</strong>!
-        </p>
-
-        <p class="text-center">
-          {% trans %}Click the button below to join the team!{% endtrans %}
-          <br>
-          <small class="text-muted">
-            Or <a href="{{ url_for('teams.new') }}">click here</a> if you'd prefer to create your own team.
-          </small>
-        </p>
-
-        {% with form = Forms.teams.TeamInviteJoinForm() %}
-          <form method="POST">
-            <div class="row pt-3 text-center">
-              <div class="col-md-12">
-                {{ form.submit(class="btn btn-success w-100") }}
-              </div>
+                    {% with form = Forms.teams.TeamInviteJoinForm() %}
+                        <form method="POST" class="nx-join-form">
+                            <button type="submit" name="{{ form.submit.name }}" class="nx-join-button">
+                                Accept invitation
+                            </button>
+                            {{ form.nonce() }}
+                        </form>
+                    {% endwith %}
+                </div>
             </div>
-            {{ form.nonce() }}
-          </form>
-        {% endwith %}
-      </div>
+        </div>
     </div>
-  </div>
+</div>
+
 {% endblock %}

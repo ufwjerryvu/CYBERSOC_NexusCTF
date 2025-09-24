@@ -1,232 +1,1100 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
-    <div class="container">
-      <h1>{{ user.name }}</h1>
+<style>
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
 
-      {% if user.team_id %}
-        <h2>
-          <a href="{{ url_for('teams.public', team_id=user.team_id) }}">
-            <span class="badge bg-secondary">
-              {{ user.team.name }}
-            </span>
-          </a>
-        </h2>
-      {% endif %}
+:root {
+--nx-cyan: #00f0ff;
+--nx-purple: #8a2be2;
+--nx-pink: #ff00ff;
+--nx-bg: #000000;
+--nx-bg-card: #0a0a0f;
+--nx-text: #ffffff;
+--nx-text-dim: #94a3b8;
+--nx-border: rgba(0,240,255,0.15);
+--nx-glow: 0 0 40px rgba(0,240,255,0.3);
+--nx-glow-purple: 0 0 40px rgba(138,43,226,0.3);
+}
 
-      <div class="pt-2">
-        {% if user.oauth_id %}
-          <a href="https://majorleaguecyber.org/u/{{ user.name }}">
-            <h3 class="d-inline-block mx-1"><span class="badge rounded-pill bg-primary">{% trans %}Official{% endtrans %}</span></h3>
-          </a>
-        {% endif %}
+body {
+background: var(--nx-bg);
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+color: var(--nx-text);
+line-height: 1.6;
+overflow-x: hidden;
+position: relative;
+}
 
-        {% if user.affiliation %}
-          <h3 class="d-inline-block mx-1">
-            <span class="badge rounded-pill bg-primary">{{ user.affiliation }}</span>
-          </h3>
-        {% endif %}
+/* Animated background elements */
+.nx-bg-grid {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-image: 
+    linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+background-size: 40px 40px;
+z-index: -1;
+perspective: 1000px;
+}
 
-        {% if user.country %}
-          <h3 class="d-inline-block mx-1">
-            <span class="badge rounded-pill bg-primary">
-                <i class="flag-{{ user.country.lower() }}"></i>
-                {{ lookup_country_code(user.country) }}
-            </span>
-          </h3>
-        {% endif %}
-      </div>
+.nx-floating-shapes {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: -1;
+overflow: hidden;
+}
 
-      {% if user.bracket_id %}
-        <div class="pt-2">
-          <h2>
-            <span class="badge text-bg-light">
-              {{ user.bracket.name }}
-            </span>
-          </h2>
-        </div>
-      {% endif %}
+.nx-shape {
+position: absolute;
+border: 1px solid rgba(0, 240, 255, 0.2);
+opacity: 0.3;
+animation: float 20s infinite linear;
+}
 
-      <div class="pt-2">
-        {% for field in user.fields %}
-          <h3 class="d-block">
-            {{ field.name }}: {{ field.value }}
-          </h3>
-        {% endfor %}
-      </div>
+.nx-shape:nth-child(1) {
+top: 10%;
+left: 20%;
+width: 100px;
+height: 100px;
+border-radius: 50%;
+background: rgba(0, 240, 255, 0.1);
+animation-delay: 0s;
+animation-duration: 25s;
+}
 
-      {% if user.fields %}
-        <hr class="w-50 mx-auto">
-      {% endif %}
+.nx-shape:nth-child(2) {
+top: 60%;
+left: 70%;
+width: 150px;
+height: 150px;
+background: rgba(138, 43, 226, 0.1);
+animation-delay: -5s;
+animation-duration: 20s;
+transform: rotate(45deg);
+}
 
-      <div>
-        <h2 class="text-center">
-          {% if account.place %}
-            {{ account.place }} <small>place</small>
-          {% endif %}
-        </h2>
-        <h2 class="text-center">
-          {% if account.place %}
-            {{ account.score }} <small>points</small>
-          {% endif %}
-        </h2>
-      </div>
+.nx-shape:nth-child(3) {
+top: 30%;
+left: 50%;
+width: 80px;
+height: 80px;
+border-radius: 50%;
+background: rgba(255, 0, 255, 0.1);
+animation-delay: -10s;
+animation-duration: 30s;
+}
 
-      <div class="pt-3">
-        {% if user.website %}
-          <a href="{{ user.website }}" target="_blank" style="color: inherit;" rel="noopener">
-            <i
-                class="fas fa-external-link-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
-                title="{{ user.website }}"
-            ></i>
-          </a>
-        {% endif %}
-      </div>
+@keyframes float {
+0% {
+    transform: translateY(0) rotate(0deg) translateX(0);
+}
+25% {
+    transform: translateY(-20px) rotate(5deg) translateX(10px);
+}
+50% {
+    transform: translateY(0) rotate(0deg) translateX(20px);
+}
+75% {
+    transform: translateY(20px) rotate(-5deg) translateX(10px);
+}
+100% {
+    transform: translateY(0) rotate(0deg) translateX(0);
+}
+}
+
+.nx-container {
+width: 100%;
+max-width: 1400px;
+margin: 0 auto;
+padding: 0 20px;
+position: relative;
+z-index: 1;
+}
+
+/* Cyberpunk Header with animation */
+.nx-header {
+background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(138,43,226,0.1));
+border-bottom: 1px solid var(--nx-border);
+padding: 2rem 0;
+margin-bottom: 2rem;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+
+.nx-header::before {
+content: '';
+position: absolute;
+top: 0;
+left: -100%;
+width: 100%;
+height: 2px;
+background: linear-gradient(90deg, transparent, var(--nx-cyan), transparent);
+animation: headerScan 3s linear infinite;
+}
+
+@keyframes headerScan {
+0% {
+    left: -100%;
+}
+100% {
+    left: 100%;
+}
+}
+
+.nx-title {
+font-size: 3rem;
+font-weight: 900;
+margin-bottom: 0.5rem;
+background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff00ff 100%);
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+filter: drop-shadow(0 0 30px rgba(0,240,255,0.5));
+position: relative;
+display: inline-block;
+}
+
+.nx-title::after {
+content: '';
+position: absolute;
+bottom: -10px;
+left: 0;
+width: 100%;
+height: 4px;
+background: linear-gradient(90deg, var(--nx-cyan), var(--nx-purple), var(--nx-pink));
+border-radius: 2px;
+transform: scaleX(0);
+transform-origin: left;
+animation: titleLine 2s ease-in-out forwards;
+animation-delay: 0.5s;
+}
+
+@keyframes titleLine {
+0% {
+    transform: scaleX(0);
+}
+100% {
+    transform: scaleX(1);
+}
+}
+
+/* User Profile Container */
+.nx-profile-container {
+background: var(--nx-bg-card);
+border: 1px solid var(--nx-border);
+border-radius: 16px;
+padding: 2rem;
+margin-bottom: 2rem;
+position: relative;
+overflow: hidden;
+box-shadow: 0 0 20px rgba(0,240,255,0.1);
+transition: all 0.3s ease;
+}
+
+.nx-profile-container:hover {
+box-shadow: 0 0 30px rgba(0,240,255,0.2), 0 0 60px rgba(138,43,226,0.1);
+transform: translateY(-2px);
+}
+
+/* Badges */
+.nx-badge {
+display: inline-block;
+padding: 0.5rem 1rem;
+border-radius: 6px;
+font-size: 0.9rem;
+font-weight: 600;
+margin: 0.25rem;
+transition: all 0.3s ease;
+}
+
+.nx-badge-secondary {
+background: rgba(0,240,255,0.1);
+color: var(--nx-cyan);
+border: 1px solid var(--nx-border);
+}
+
+.nx-badge-secondary:hover {
+background: rgba(0,240,255,0.2);
+box-shadow: 0 0 15px rgba(0,240,255,0.3);
+transform: translateY(-2px);
+}
+
+.nx-badge-primary {
+background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+color: white;
+}
+
+.nx-badge-primary:hover {
+box-shadow: 0 0 15px rgba(0,240,255,0.5);
+transform: translateY(-2px);
+}
+
+.nx-badge-light {
+background: rgba(255,255,255,0.1);
+color: var(--nx-text);
+border: 1px solid var(--nx-border);
+}
+
+.nx-badge-light:hover {
+background: rgba(255,255,255,0.2);
+box-shadow: 0 0 15px rgba(255,255,255,0.2);
+}
+
+/* User info section */
+.nx-user-info {
+display: flex;
+flex-wrap: wrap;
+gap: 1.5rem;
+margin-bottom: 2rem;
+}
+
+.nx-user-main {
+flex: 1;
+min-width: 300px;
+}
+
+.nx-user-stats {
+flex: 1;
+min-width: 300px;
+background: rgba(0,240,255,0.05);
+border: 1px solid var(--nx-border);
+border-radius: 12px;
+padding: 1.5rem;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+}
+
+.nx-user-name {
+font-size: 2.5rem;
+font-weight: 800;
+margin-bottom: 1rem;
+background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff00ff 100%);
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+filter: drop-shadow(0 0 20px rgba(0,240,255,0.5));
+}
+
+.nx-user-team {
+margin-bottom: 1.5rem;
+}
+
+.nx-team-link {
+color: var(--nx-cyan);
+text-decoration: none;
+font-weight: 600;
+transition: all 0.3s ease;
+position: relative;
+display: inline-block;
+}
+
+.nx-team-link::after {
+content: '';
+position: absolute;
+bottom: -2px;
+left: 0;
+width: 100%;
+height: 1px;
+background: var(--nx-cyan);
+transform: scaleX(0);
+transform-origin: right;
+transition: transform 0.3s ease;
+}
+
+.nx-team-link:hover {
+color: var(--nx-purple);
+text-shadow: 0 0 8px rgba(138,43,226,0.5);
+}
+
+.nx-team-link:hover::after {
+transform: scaleX(1);
+transform-origin: left;
+}
+
+.nx-user-badges {
+display: flex;
+flex-wrap: wrap;
+gap: 0.5rem;
+margin-bottom: 1.5rem;
+}
+
+.nx-stat {
+text-align: center;
+margin: 0 1rem;
+}
+
+.nx-stat-value {
+font-size: 2.5rem;
+font-weight: 800;
+color: var(--nx-cyan);
+text-shadow: 0 0 10px rgba(0,240,255,0.5);
+margin-bottom: 0.5rem;
+}
+
+.nx-stat-label {
+font-size: 1rem;
+color: var(--nx-text-dim);
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.nx-user-details {
+display: flex;
+flex-wrap: wrap;
+gap: 1rem;
+margin-bottom: 2rem;
+}
+
+.nx-detail-item {
+flex: 1;
+min-width: 200px;
+background: rgba(0,240,255,0.05);
+border: 1px solid var(--nx-border);
+border-radius: 12px;
+padding: 1rem;
+display: flex;
+align-items: center;
+gap: 0.75rem;
+transition: all 0.3s ease;
+}
+
+.nx-detail-item:hover {
+background: rgba(0,240,255,0.1);
+box-shadow: 0 0 15px rgba(0,240,255,0.2);
+transform: translateY(-2px);
+}
+
+.nx-detail-icon {
+font-size: 1.5rem;
+color: var(--nx-cyan);
+width: 40px;
+height: 40px;
+display: flex;
+align-items: center;
+justify-content: center;
+background: rgba(0,240,255,0.1);
+border-radius: 8px;
+}
+
+.nx-detail-content {
+flex: 1;
+}
+
+.nx-detail-label {
+font-size: 0.8rem;
+color: var(--nx-text-dim);
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-bottom: 0.25rem;
+}
+
+.nx-detail-value {
+font-size: 1.1rem;
+font-weight: 600;
+color: var(--nx-text);
+}
+
+.nx-country {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+
+/* Custom Fields */
+.nx-custom-fields {
+margin-bottom: 2rem;
+}
+
+.nx-field-item {
+background: rgba(0,240,255,0.05);
+border: 1px solid var(--nx-border);
+border-radius: 12px;
+padding: 1rem;
+margin-bottom: 1rem;
+transition: all 0.3s ease;
+}
+
+.nx-field-item:hover {
+background: rgba(0,240,255,0.1);
+box-shadow: 0 0 15px rgba(0,240,255,0.2);
+transform: translateY(-2px);
+}
+
+.nx-field-name {
+font-size: 1.1rem;
+font-weight: 600;
+color: var(--nx-cyan);
+margin-bottom: 0.5rem;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.nx-field-value {
+font-size: 1.2rem;
+color: var(--nx-text);
+}
+
+/* Divider */
+.nx-divider {
+height: 1px;
+background: linear-gradient(90deg, transparent, var(--nx-border), transparent);
+margin: 2rem 0;
+position: relative;
+}
+
+.nx-divider::before {
+content: '';
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+width: 10px;
+height: 10px;
+background: var(--nx-cyan);
+border-radius: 50%;
+box-shadow: 0 0 15px var(--nx-cyan);
+}
+
+/* Awards Section */
+.nx-section-title {
+font-size: 1.8rem;
+font-weight: 700;
+margin-bottom: 1.5rem;
+color: var(--nx-cyan);
+text-shadow: 0 0 10px rgba(0,240,255,0.3);
+position: relative;
+display: inline-block;
+}
+
+.nx-section-title::after {
+content: '';
+position: absolute;
+bottom: -5px;
+left: 0;
+width: 100%;
+height: 2px;
+background: linear-gradient(90deg, var(--nx-cyan), transparent);
+}
+
+.nx-awards-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+gap: 1.5rem;
+margin-bottom: 3rem;
+}
+
+.nx-award-card {
+background: var(--nx-bg-card);
+border: 1px solid var(--nx-border);
+border-radius: 12px;
+padding: 1.5rem;
+text-align: center;
+transition: all 0.3s ease;
+position: relative;
+overflow: hidden;
+}
+
+.nx-award-card::before {
+content: '';
+position: absolute;
+top: -2px;
+left: -2px;
+right: -2px;
+bottom: -2px;
+background: linear-gradient(45deg, var(--nx-cyan), var(--nx-purple), transparent);
+z-index: -1;
+border-radius: 14px;
+opacity: 0;
+transition: opacity 0.3s ease;
+}
+
+.nx-award-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 10px 25px rgba(0,240,255,0.2);
+}
+
+.nx-award-card:hover::before {
+opacity: 1;
+}
+
+.nx-award-icon {
+font-size: 3rem;
+margin-bottom: 1rem;
+color: var(--nx-cyan);
+}
+
+.nx-award-name {
+font-size: 1.2rem;
+font-weight: 700;
+margin-bottom: 0.5rem;
+color: var(--nx-text);
+}
+
+.nx-award-category {
+font-size: 0.9rem;
+color: var(--nx-text-dim);
+margin-bottom: 0.5rem;
+}
+
+.nx-award-description {
+font-size: 1rem;
+color: var(--nx-text);
+margin-bottom: 1rem;
+}
+
+.nx-award-value {
+font-size: 1.5rem;
+font-weight: 800;
+color: var(--nx-purple);
+text-shadow: 0 0 10px rgba(138,43,226,0.3);
+}
+
+/* Solves Table */
+.nx-table-container {
+background: var(--nx-bg-card);
+border: 1px solid var(--nx-border);
+border-radius: 16px;
+overflow: hidden;
+position: relative;
+box-shadow: 0 0 20px rgba(0,240,255,0.1);
+transition: all 0.3s ease;
+margin-bottom: 3rem;
+}
+
+.nx-table-container:hover {
+box-shadow: 0 0 30px rgba(0,240,255,0.2), 0 0 60px rgba(138,43,226,0.1);
+}
+
+.nx-table {
+width: 100%;
+border-collapse: collapse;
+}
+
+.nx-table th {
+background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(138,43,226,0.1));
+padding: 1rem;
+text-align: left;
+font-weight: 600;
+color: var(--nx-cyan);
+border-bottom: 1px solid var(--nx-border);
+position: relative;
+}
+
+.nx-table th::after {
+content: '';
+position: absolute;
+bottom: 0;
+left: 0;
+width: 100%;
+height: 2px;
+background: linear-gradient(90deg, var(--nx-cyan), var(--nx-purple));
+transform: scaleX(0);
+transform-origin: left;
+transition: transform 0.3s ease;
+}
+
+.nx-table th:hover::after {
+transform: scaleX(1);
+}
+
+.nx-table td {
+padding: 1rem;
+border-bottom: 1px solid rgba(0,240,255,0.1);
+transition: all 0.3s ease;
+}
+
+.nx-table tr:last-child td {
+border-bottom: none;
+}
+
+.nx-table tr {
+transition: all 0.3s ease;
+}
+
+.nx-table tr:hover {
+background: rgba(0,240,255,0.03);
+}
+
+.nx-table tr:hover td {
+color: var(--nx-cyan);
+}
+
+.nx-challenge-link {
+color: var(--nx-cyan);
+text-decoration: none;
+font-weight: 600;
+transition: all 0.3s ease;
+position: relative;
+display: inline-block;
+}
+
+.nx-challenge-link::after {
+content: '';
+position: absolute;
+bottom: -2px;
+left: 0;
+width: 100%;
+height: 1px;
+background: var(--nx-cyan);
+transform: scaleX(0);
+transform-origin: right;
+transition: transform 0.3s ease;
+}
+
+.nx-challenge-link:hover {
+color: var(--nx-purple);
+text-shadow: 0 0 8px rgba(138,43,226,0.5);
+}
+
+.nx-challenge-link:hover::after {
+transform: scaleX(1);
+transform-origin: left;
+}
+
+/* Graphs Section */
+.nx-graphs-container {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+gap: 2rem;
+margin-bottom: 3rem;
+}
+
+.nx-graph-card {
+background: var(--nx-bg-card);
+border: 1px solid var(--nx-border);
+border-radius: 16px;
+padding: 1.5rem;
+position: relative;
+overflow: hidden;
+box-shadow: 0 0 20px rgba(0,240,255,0.1);
+transition: all 0.3s ease;
+}
+
+.nx-graph-card:hover {
+box-shadow: 0 0 30px rgba(0,240,255,0.2), 0 0 60px rgba(138,43,226,0.1);
+transform: translateY(-2px);
+}
+
+.nx-graph-title {
+font-size: 1.2rem;
+font-weight: 600;
+margin-bottom: 1rem;
+color: var(--nx-cyan);
+text-shadow: 0 0 10px rgba(0,240,255,0.3);
+}
+
+.nx-progress-container {
+margin-bottom: 1.5rem;
+}
+
+.nx-progress {
+height: 20px;
+background: rgba(0,240,255,0.05);
+border-radius: 10px;
+overflow: hidden;
+border: 1px solid var(--nx-border);
+}
+
+.nx-progress-bar {
+height: 100%;
+transition: width 0.5s ease;
+}
+
+.nx-progress-legend {
+display: flex;
+flex-wrap: wrap;
+gap: 1rem;
+}
+
+.nx-legend-item {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+font-size: 0.9rem;
+}
+
+.nx-legend-color {
+width: 12px;
+height: 12px;
+border-radius: 50%;
+}
+
+.nx-score-graph {
+height: 300px;
+background: rgba(0,240,255,0.05);
+border: 1px solid var(--nx-border);
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.nx-no-solves {
+text-align: center;
+padding: 3rem;
+color: var(--nx-text-dim);
+font-size: 1.2rem;
+}
+
+/* External Link */
+.nx-external-link {
+color: var(--nx-cyan);
+text-decoration: none;
+font-size: 1.5rem;
+transition: all 0.3s ease;
+display: inline-block;
+margin-right: 1rem;
+}
+
+.nx-external-link:hover {
+color: var(--nx-purple);
+transform: scale(1.2);
+text-shadow: 0 0 8px rgba(138,43,226,0.5);
+}
+
+/* Scanline effect */
+.nx-scanline {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100px;
+background: linear-gradient(to bottom, 
+    rgba(0,240,255,0) 0%, 
+    rgba(0,240,255,0.3) 50%, 
+    rgba(0,240,255,0) 100%);
+opacity: 0;
+z-index: 9999;
+pointer-events: none;
+animation: scanline 6s linear infinite;
+}
+
+@keyframes scanline {
+0% {
+    top: 0;
+    opacity: 0.3;
+}
+15% {
+    opacity: 0.7;
+}
+30% {
+    opacity: 0.3;
+}
+100% {
+    top: 100%;
+    opacity: 0;
+}
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+.nx-user-info {
+    flex-direction: column;
+}
+
+.nx-user-details {
+    flex-direction: column;
+}
+
+.nx-awards-grid {
+    grid-template-columns: 1fr;
+}
+
+.nx-table th,
+.nx-table td {
+    padding: 0.75rem 0.5rem;
+}
+
+.nx-table .d-none {
+    display: none !important;
+}
+
+.nx-graphs-container {
+    grid-template-columns: 1fr;
+}
+}
+</style>
+
+<!-- Background elements -->
+<div class="nx-bg-grid"></div>
+<div class="nx-floating-shapes">
+    <div class="nx-shape"></div>
+    <div class="nx-shape"></div>
+    <div class="nx-shape"></div>
+</div>
+
+<div class="nx-container">
+    <div class="nx-header">
+        <h1 class="nx-title">{{ user.name }}</h1>
     </div>
-  </div>
-  <div class="container">
-    {% include "components/errors.html" %}
-
+    
+    <div class="nx-profile-container">
+        <div class="nx-user-info">
+            <div class="nx-user-main">
+                <h2 class="nx-user-name">{{ user.name }}</h2>
+                
+                {% if user.team_id %}
+                <div class="nx-user-team">
+                    <a href="{{ url_for('teams.public', team_id=user.team_id) }}" class="nx-team-link">
+                        <span class="nx-badge nx-badge-secondary">
+                            {{ user.team.name }}
+                        </span>
+                    </a>
+                </div>
+                {% endif %}
+                
+                <div class="nx-user-badges">
+                    {% if user.oauth_id %}
+                    <a href="https://majorleaguecyber.org/u/{{ user.name }}" target="_blank" rel="noopener">
+                        <span class="nx-badge nx-badge-primary">{% trans %}Official{% endtrans %}</span>
+                    </a>
+                    {% endif %}
+                    
+                    {% if user.affiliation %}
+                    <span class="nx-badge nx-badge-secondary">{{ user.affiliation }}</span>
+                    {% endif %}
+                    
+                    {% if user.country %}
+                    <span class="nx-badge nx-badge-secondary">
+                        <div class="nx-country">
+                            <i class="flag-{{ user.country.lower() }}"></i>
+                            {{ lookup_country_code(user.country) }}
+                        </div>
+                    </span>
+                    {% endif %}
+                    
+                    {% if user.bracket_id %}
+                    <span class="nx-badge nx-badge-light">{{ user.bracket.name }}</span>
+                    {% endif %}
+                </div>
+                
+                {% if user.website %}
+                <div class="nx-user-website">
+                    <a href="{{ user.website }}" target="_blank" class="nx-external-link" rel="noopener">
+                        <i class="fas fa-external-link-alt" data-toggle="tooltip" data-placement="top"
+                            title="{{ user.website }}"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="nx-user-stats">
+                {% if account.place %}
+                <div class="nx-stat">
+                    <div class="nx-stat-value">{{ account.place }}</div>
+                    <div class="nx-stat-label">{% trans %}Place{% endtrans %}</div>
+                </div>
+                {% endif %}
+                
+                {% if account.score %}
+                <div class="nx-stat">
+                    <div class="nx-stat-value">{{ account.score }}</div>
+                    <div class="nx-stat-label">{% trans %}Points{% endtrans %}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if user.fields %}
+        <div class="nx-user-details">
+            {% for field in user.fields %}
+            <div class="nx-detail-item">
+                <div class="nx-detail-icon">
+                    <i class="fas fa-tag"></i>
+                </div>
+                <div class="nx-detail-content">
+                    <div class="nx-detail-label">{{ field.name }}</div>
+                    <div class="nx-detail-value">{{ field.value }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    
     {% set solves = user.solves %}
     {% set awards = user.awards %}
+    
     {% if solves or awards %}
-
-      {% if awards %}
-        <div class="row">
-          <div class="col-md-12">
-            <h3>{% trans %}Awards{% endtrans %}</h3>
-          </div>
-          {% for award in awards %}
-            <div class="col-md-3 col-sm-6">
-              <p class="text-center">
-                <i class="award-icon award-{{ award.icon }} fa-2x"></i>
-                <br>
-                <strong>{{ award.name }}</strong>
-              </p>
-              <p class="text-center">{{ award.category or "" }}</p>
-              <p class="text-center">{{ award.description or "" }}</p>
-              <p class="text-center">{{ award.value }}</p>
+        {% if awards %}
+        <h3 class="nx-section-title">{% trans %}Awards{% endtrans %}</h3>
+        <div class="nx-awards-grid">
+            {% for award in awards %}
+            <div class="nx-award-card">
+                <div class="nx-award-icon">
+                    <i class="award-icon award-{{ award.icon }}"></i>
+                </div>
+                <h4 class="nx-award-name">{{ award.name }}</h4>
+                {% if award.category %}
+                <div class="nx-award-category">{{ award.category }}</div>
+                {% endif %}
+                {% if award.description %}
+                <div class="nx-award-description">{{ award.description }}</div>
+                {% endif %}
+                <div class="nx-award-value">{{ award.value }}</div>
             </div>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      <br>
-
-      <div class="row">
-        <div class="col-md-12">
-          <h3>Solves</h3>
-          <table class="table table-striped align-middle">
-            <thead>
-            <tr>
-              <th>{% trans %}Challenge{% endtrans %}</th>
-              <th class="d-none d-md-block d-lg-block">{% trans %}Category{% endtrans %}</th>
-              <th>{% trans %}Value{% endtrans %}</th>
-              <th>{% trans %}Time{% endtrans %}</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for solve in solves %}
-              <tr>
-                <td>
-                  <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}">
-                    {{ solve.challenge.name }}
-                  </a>
-                </td>
-                <td class="d-none d-md-block d-lg-block">{{ solve.challenge.category }}</td>
-                <td>{{ solve.challenge.value }}</td>
-                <td class="solve-time">
-                  <span data-time="{{ solve.date | isoformat }}"></span>
-                </td>
-              </tr>
             {% endfor %}
-            </tbody>
-          </table>
         </div>
-      </div>
-
-      <div class="clearfix"></div>
-
-      <div class="row" x-data="UserGraphs">
-        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
-          <div class="progress">
-            <div 
-              class="progress-bar" 
-              role="progressbar" 
-              :style="{ width: `${getSolvePercentage()}%`, 'background-color': 'rgb(0, 209, 64)' }" 
-            >
-            </div>
-            <div 
-              class="progress-bar" 
-              role="progressbar" 
-              :style="{ width: `${getFailPercentage()}%`, 'background-color': 'rgb(207, 38, 0)' }"
-            >
-            </div>
-          </div>
-          <div class="ps-2 float-start">
-            <svg height="16" width="16">
-              <circle cx="8" cy="8" r="5" fill="rgb(0, 209, 64)" />
-            </svg>
-            <small x-text="`Solves (${getSolvePercentage()}%)`"></small>
-          </div>
-          <div class="ps-2 float-start">
-            <svg height="16" width="16">
-              <circle cx="8" cy="8" r="5" fill="rgb(207, 38, 0)" />
-            </svg>
-            <small x-text="`Fails (${getFailPercentage()}%)`"></small>
-          </div>
+        {% endif %}
+        
+        {% if solves %}
+        <h3 class="nx-section-title">{% trans %}Solves{% endtrans %}</h3>
+        <div class="nx-table-container">
+            <table class="nx-table">
+                <thead>
+                <tr>
+                    <th>{% trans %}Challenge{% endtrans %}</th>
+                    <th class="d-none d-md-block d-lg-block">{% trans %}Category{% endtrans %}</th>
+                    <th>{% trans %}Value{% endtrans %}</th>
+                    <th>{% trans %}Time{% endtrans %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for solve in solves %}
+                    <tr>
+                    <td>
+                        <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}" class="nx-challenge-link">
+                        {{ solve.challenge.name }}
+                        </a>
+                    </td>
+                    <td class="d-none d-md-block d-lg-block">{{ solve.challenge.category }}</td>
+                    <td>{{ solve.challenge.value }}</td>
+                    <td class="solve-time">
+                        <span data-time="{{ solve.date | isoformat }}"></span>
+                    </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
-        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
-          <div class="progress">
-            <template x-for="category in getCategoryBreakdown()" :key="category.name">
-              <div 
-                class="progress-bar" 
-                role="progressbar" 
-                :style="{ width: `${category.percent}%`, 'background-color': category.color }"
-              >
-              </div>
-            </template>
-          </div>
-          <template x-for="category in getCategoryBreakdown()" :key="category.name">
-            <div class="ps-2 float-start">
-              <svg height="16" width="16">
-                <circle cx="8" cy="8" r="5" :fill="category.color" />
-              </svg>
-              <small x-text="`${category.name} (${category.percent}%)`"></small>
+        
+        <div class="nx-graphs-container" x-data="UserGraphs">
+            <div class="nx-graph-card">
+                <h4 class="nx-graph-title">{% trans %}Solve Statistics{% endtrans %}</h4>
+                <div class="nx-progress-container">
+                    <div class="nx-progress">
+                        <div 
+                        class="nx-progress-bar" 
+                        role="progressbar" 
+                        :style="{ width: `${getSolvePercentage()}%`, 'background-color': 'rgb(0, 209, 64)' }" 
+                        ></div>
+                        <div 
+                        class="nx-progress-bar" 
+                        role="progressbar" 
+                        :style="{ width: `${getFailPercentage()}%`, 'background-color': 'rgb(207, 38, 0)' }"
+                        ></div>
+                    </div>
+                    <div class="nx-progress-legend">
+                        <div class="nx-legend-item">
+                            <div class="nx-legend-color" style="background-color: rgb(0, 209, 64);"></div>
+                            <span x-text="`Solves (${getSolvePercentage()}%)`"></span>
+                        </div>
+                        <div class="nx-legend-item">
+                            <div class="nx-legend-color" style="background-color: rgb(207, 38, 0);"></div>
+                            <span x-text="`Fails (${getFailPercentage()}%)`"></span>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </template>
-        </div>
-
-        <br class="clearfix">
-
-        <div class="col-md-12 d-none d-md-block d-lg-block py-4">
-          <div id="score-graph" x-ref="scoregraph" class="w-100 d-flex align-items-center">
-            <div class="text-center w-100">
-              <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+            
+            <div class="nx-graph-card">
+                <h4 class="nx-graph-title">{% trans %}Category Breakdown{% endtrans %}</h4>
+                <div class="nx-progress-container">
+                    <div class="nx-progress">
+                        <template x-for="category in getCategoryBreakdown()" :key="category.name">
+                        <div 
+                            class="nx-progress-bar" 
+                            role="progressbar" 
+                            :style="{ width: `${category.percent}%`, 'background-color': category.color }"
+                        ></div>
+                        </template>
+                    </div>
+                    <div class="nx-progress-legend">
+                        <template x-for="category in getCategoryBreakdown()" :key="category.name">
+                        <div class="nx-legend-item">
+                            <div class="nx-legend-color" :style="{ backgroundColor: category.color }"></div>
+                            <span x-text="`${category.name} (${category.percent}%)`"></span>
+                        </div>
+                        </template>
+                    </div>
+                </div>
             </div>
-          </div>
+            
+            <div class="nx-graph-card" style="grid-column: 1 / -1;">
+                <h4 class="nx-graph-title">{% trans %}Score Progress{% endtrans %}</h4>
+                <div id="score-graph" x-ref="scoregraph" class="nx-score-graph">
+                    <div class="text-center">
+                        <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
+        {% endif %}
     {% else %}
-      <div class="row min-vh-25">
-        <h3 class="opacity-50 text-center w-100 justify-content-center align-self-center">
-          {% trans %}No solves yet{% endtrans %}
-        </h3>
-      </div>
+        <div class="nx-no-solves">
+            <h3>{% trans %}No solves yet{% endtrans %}</h3>
+        </div>
     {% endif %}
-  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
-  <script>
-      window.USER = {{ {
-      'type': 'user',
-      'id': user.id,
-      'name': user.name,
-      'account_id': user.id,
+<script>
+    window.USER = {{ {
+    'type': 'user',
+    'id': user.id,
+    'name': user.name,
+    'account_id': user.id,
     } | tojson }};
-  </script>
+    
+    // Enhanced UI effects
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add scanline effect at random intervals
+        setInterval(() => {
+            const scanline = document.querySelector('.nx-scanline');
+            scanline.style.animation = 'none';
+            void scanline.offsetWidth; // Trigger reflow
+            scanline.style.animation = 'scanline ' + (5 + Math.random() * 3) + 's linear';
+        }, 10000);
+        
+        // Add hover effects to cards and table rows
+        const interactiveElements = document.querySelectorAll('.nx-award-card, .nx-table tr, .nx-detail-item');
+        interactiveElements.forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            element.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Add pulsing effect to stats
+        const statValues = document.querySelectorAll('.nx-stat-value');
+        statValues.forEach(stat => {
+            setInterval(() => {
+                stat.style.textShadow = '0 0 15px rgba(0,240,255,0.7)';
+                setTimeout(() => {
+                    stat.style.textShadow = '0 0 10px rgba(0,240,255,0.5)';
+                }, 500);
+            }, 3000);
+        });
+    });
+</script>
 
-  {{ Assets.js("assets/js/users/public.js") }}
+{{ Assets.js("assets/js/users/public.js") }}
 {% endblock %}

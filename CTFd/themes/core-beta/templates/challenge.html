@@ -1,4 +1,4 @@
-<div :class="getStyles()" role="document" x-data="Challenge" x-init="id = {{ challenge.id }}; max_attempts = {{ max_attempts }}; attempts = {{ attempts }}">
+<div id="challenge-modal-{{ challenge.id }}" :class="getStyles()" role="document" x-data="Challenge" x-init="id = {{ challenge.id }}; max_attempts = {{ max_attempts }}; attempts = {{ attempts }}">
   <div class="modal-content">
     <div class="modal-body py-4 px-4 px-sm-5">
 
@@ -46,12 +46,11 @@
               {{ challenge.value }}
             </h3>
 
-
             {% if tags %}
               <div class="challenge-tags text-center pt-2 pb-3">
                 {% block tags %}
                   {% for tag in tags %}
-                    <span class="challenge-tag badge bg-info">{{ tag }}</span>
+                    <span class="challenge-tag badge">{{ tag }}</span>
                   {% endfor %}
                 {% endblock %}
               </div>
@@ -117,7 +116,7 @@
                       {% set filename = segments | last %}
                     {% endif %}
                     <a
-                        class="btn btn-info btn-file mb-1 d-inline-block px-2 w-100 text-truncate"
+                        class="btn btn-file mb-1 d-inline-block px-2 w-100 text-truncate"
                         href="{{ file }}"
                         title="{{ filename }}"
                     >
@@ -157,7 +156,7 @@
                 {% block submit %}
                   <button
                       id="challenge-submit"
-                      class="challenge-submit btn btn-outline-secondary w-100 h-100" type="submit"
+                      class="challenge-submit btn w-100 h-100" type="submit"
                       @click.debounce.500ms="submitChallenge()"
                   >
                     {% trans %}Submit{% endtrans %}
@@ -181,26 +180,26 @@
                     <strong x-text="response.data.message"></strong>
                     <div x-show="(response.data.status == 'correct' || response.data.status == 'already_solved')">
                       <div x-show="getNextId()">
-                        <button @click="nextChallenge()" class="btn btn-info mt-3">
+                        <button @click="nextChallenge()" class="btn mt-3">
                           {% trans %}Next Challenge{% endtrans %}
                         </button>
                       </div>
                       {% if Configs.social_shares %}
                       <div>
-                        <button x-show="!share_url" @click="getShareUrl()" class="btn btn-sm btn-outline-info mt-3">
+                        <button x-show="!share_url" @click="getShareUrl()" class="btn btn-sm mt-3">
                           {% trans %}Share{% endtrans %}
                         </button>
                         <div class="btn-group mt-3" role="group" x-show="share_url">
-                          <button type="button" class="btn btn-sm btn-outline-secondary" @click="copyShareUrl()" data-bs-toggle="tooltip" data-bs-title="Copied!">
+                          <button type="button" class="btn btn-sm" @click="copyShareUrl()" data-bs-toggle="tooltip" data-bs-title="Copied!">
                             <i class="fa-solid fa-copy"></i>
                           </button>
-                          <a :href="'https://twitter.com/intent/tweet?url=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm btn-outline-secondary" target="_blank">
+                          <a :href="'https://twitter.com/intent/tweet?url=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm" target="_blank">
                             <i class="fa-brands fa-twitter"></i>
                           </a>
-                          <a :href="'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm btn-outline-secondary" target="_blank">
+                          <a :href="'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm" target="_blank">
                             <i class="fa-brands fa-facebook-f"></i>
                           </a>
-                          <a :href="'http://www.linkedin.com/shareArticle?url=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm btn-outline-secondary" target="_blank">
+                          <a :href="'http://www.linkedin.com/shareArticle?url=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm" target="_blank">
                             <i class="fa-brands fa-linkedin-in"></i>
                           </a>
                         </div>
@@ -216,7 +215,7 @@
           <div role="tabpanel" class="tab-pane fade" id="submissions">
             <div class="row">
               <div class="col-md-12">
-                <table class="table table-striped align-middle text-center">
+                <table class="table align-middle text-center">
                   <thead>
                   <tr>
                     <th>{% trans %}Submission{% endtrans %}</th>
@@ -246,7 +245,7 @@
           <div role="tabpanel" class="tab-pane fade" id="solves">
             <div class="row">
               <div class="col-md-12">
-                <table class="table table-striped align-middle text-center">
+                <table class="table align-middle text-center">
                   <thead>
                   <tr>
                     <th>{% trans %}Name{% endtrans %}</th>
@@ -272,3 +271,226 @@
     </div>
   </div>
 </div>
+
+<style>
+  /* Scoped styles for challenge modal only */
+  #challenge-modal-{{ challenge.id }} .modal-content {
+    background: var(--nx-bg-card);
+    border: 2px solid var(--nx-cyan);
+    border-radius: 16px;
+    box-shadow:
+      0 0 50px rgba(0, 240, 255, 0.4),
+      0 0 100px rgba(138, 43, 226, 0.2),
+      inset 0 0 50px rgba(0, 240, 255, 0.1);
+    color: var(--nx-text);
+  }
+
+  #challenge-modal-{{ challenge.id }} .hljs {
+    background: rgba(0, 0, 0, 0.9) !important;
+    color: #f8f8f2;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .modal-body {
+    background: transparent;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .btn-close {
+    color: var(--nx-text);
+    opacity: 0.8;
+    filter: invert(1);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .nav-tabs {
+    border-bottom: 1px solid var(--nx-border);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .nav-link {
+    color: var(--nx-text-dim);
+    border: none;
+    background: transparent;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.3s ease;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .nav-link:hover {
+    color: var(--nx-cyan);
+    background: rgba(0, 240, 255, 0.1);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .nav-link.active {
+    color: var(--nx-cyan);
+    background: transparent;
+    border-bottom: 2px solid var(--nx-cyan);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .challenge-name {
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .challenge-value {
+    color: var(--nx-purple);
+    font-weight: bold;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .challenge-tag {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--nx-border);
+    color: var(--nx-cyan);
+    margin: 0 0.25rem;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .challenge-desc {
+    color: var(--nx-text-dim);
+    line-height: 1.8;
+    display: block;
+    margin: 1rem 0;
+    background: none;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .challenge-attribution {
+    display: block;
+    margin-bottom: 1rem;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .form-control {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--nx-border);
+    color: var(--nx-text);
+    border-radius: 8px;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .form-control:focus {
+    border-color: var(--nx-cyan);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    background: rgba(0, 240, 255, 0.15);
+    color: var(--nx-text);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .btn {
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .btn-file {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--nx-border);
+    color: var(--nx-cyan);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .btn-file:hover {
+    background: rgba(0, 240, 255, 0.2);
+    transform: scale(1.05);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .alert {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--nx-border);
+    border-radius: 8px;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .alert-success {
+    background: rgba(0, 255, 0, 0.1);
+    border-color: rgba(0, 255, 0, 0.3);
+    color: #00ff00;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .alert-info {
+    background: rgba(0, 240, 255, 0.1);
+    border-color: rgba(0, 240, 255, 0.3);
+    color: var(--nx-cyan);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .alert-danger {
+    background: rgba(255, 0, 0, 0.1);
+    border-color: rgba(255, 0, 0, 0.3);
+    color: #ff0000;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .alert-warning {
+    background: rgba(255, 255, 0, 0.1);
+    border-color: rgba(255, 255, 0, 0.3);
+    color: #ffff00;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .table {
+    color: var(--nx-text);
+    border-color: var(--nx-border);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .table th {
+    border-color: var(--nx-border);
+    color: var(--nx-cyan);
+  }
+  
+  #challenge-modal-{{ challenge.id }} .table td {
+    border-color: var(--nx-border);
+  }
+  
+  #challenge-modal-{{ challenge.id }} details {
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid var(--nx-border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+  }
+  
+  #challenge-modal-{{ challenge.id }} details:hover {
+    background: rgba(0, 240, 255, 0.1);
+    border-color: var(--nx-cyan);
+  }
+  
+  #challenge-modal-{{ challenge.id }} details summary {
+    cursor: pointer;
+    color: var(--nx-cyan);
+    font-weight: 600;
+  }
+  
+  #challenge-modal-{{ challenge.id }} details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  
+  #challenge-modal-{{ challenge.id }} code {
+    background: transparent;
+    border: none;
+    color: var(--nx-text);
+    padding: 0;
+    font-family: inherit;
+  }
+
+  #challenge-modal-{{ challenge.id }} pre {
+    background: rgba(2, 55, 82, 0.3);
+    border: 1px solid rgba(0, 150, 200, 0.5);
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+    font-family: 'Courier New', 'Monaco', 'Menlo', monospace;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  
+  #challenge-modal-{{ challenge.id }} a {
+    color: var(--nx-purple);
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  
+  #challenge-modal-{{ challenge.id }} a:hover {
+    color: var(--nx-cyan);
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+  }
+</style>

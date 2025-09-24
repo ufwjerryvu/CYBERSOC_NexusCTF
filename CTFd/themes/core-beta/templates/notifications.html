@@ -1,34 +1,183 @@
 {% extends "base.html" %}
 
 {% block content %}
-	<div class="jumbotron">
-		<div class="container">
-			<h1>
-				{% trans %}Notifications{% endtrans %}
-			</h1>
-		</div>
-	</div>
-	<div class="container">
-		{% if not notifications %}
-		<h2 class="text-center">
-			{% trans %}There are no notifications yet{% endtrans %}
-		</h2>
-		{% endif %}
-		{% for notification in notifications %}
-		<div class="card bg-body-tertiary mb-4">
-			<div class="card-body">
-				<h3 class="card-title">{{ notification.title }}</h3>
-				<blockquote class="blockquote mb-0">
-					<p>{{ notification.html }}</p>
-					<small class="text-muted"><span data-time="{{ notification.date | isoformat }}"></span></small>
-				</blockquote>
-			</div>
-		</div>
-		{% endfor %}
-	</div>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0, 240, 255, 0.15);
+    --nx-glow: 0 0 40px rgba(0, 240, 255, 0.3);
+  }
+
+  body {
+    background: var(--nx-bg);
+    color: var(--nx-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+  }
+
+  .nx-notifications-hero {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.1) 0%, rgba(138, 43, 226, 0.1) 100%);
+    border-bottom: 1px solid var(--nx-border);
+    padding: 3rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nx-notifications-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+  }
+
+  .nx-notifications-title {
+    font-size: 3rem;
+    font-weight: 900;
+    margin: 0;
+    background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff00ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0, 240, 255, 0.5));
+    position: relative;
+    z-index: 10;
+  }
+
+  .nx-main-content {
+    padding: 2rem 0;
+    min-height: 100vh;
+  }
+
+  .nx-notification-card {
+    background: var(--nx-bg-card);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--nx-glow);
+    transition: all 0.3s ease;
+  }
+
+  .nx-notification-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(0, 240, 255, 0.4);
+    border-color: rgba(0, 240, 255, 0.3);
+  }
+
+  .nx-notification-title {
+    color: var(--nx-cyan);
+    font-weight: 700;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    letter-spacing: 0.3px;
+  }
+
+  .nx-notification-content {
+    color: var(--nx-text);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .nx-notification-date {
+    color: var(--nx-text-dim);
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nx-notification-date::before {
+    content: "•";
+    color: var(--nx-cyan);
+    font-weight: 900;
+  }
+
+  .nx-empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+  }
+
+  .nx-empty-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--nx-text-dim);
+    margin-bottom: 1rem;
+  }
+
+  .nx-empty-message {
+    color: var(--nx-text-dim);
+    font-size: 1.1rem;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 768px) {
+    .nx-notifications-title {
+      font-size: 2rem;
+    }
+    
+    .nx-notification-card {
+      padding: 1.5rem;
+    }
+    
+    .nx-notification-title {
+      font-size: 1.2rem;
+    }
+  }
+</style>
+
+<div class="nx-notifications-hero">
+  <div class="container">
+    <h1 class="nx-notifications-title">
+      {% trans %}Notifications{% endtrans %}
+    </h1>
+  </div>
+</div>
+
+<div class="container nx-main-content">
+  {% if not notifications %}
+    <div class="nx-empty-state">
+      <h2 class="nx-empty-title">
+        {% trans %}No Notifications Yet{% endtrans %}
+      </h2>
+      <p class="nx-empty-message">
+        {% trans %}When you have notifications, they'll appear here{% endtrans %}
+      </p>
+    </div>
+  {% endif %}
+  
+  {% for notification in notifications %}
+    <div class="nx-notification-card">
+      <h3 class="nx-notification-title">{{ notification.title }}</h3>
+      <div class="nx-notification-content">
+        {{ notification.html }}
+      </div>
+      <div class="nx-notification-date">
+        <span data-time="{{ notification.date | isoformat }}"></span>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
 {% endblock %}
 
 {% block scripts %}
   {{ Assets.js("assets/js/notifications.js") }}
 {% endblock %}
-

@@ -1,11 +1,1429 @@
-{% extends "base.html" %}
+<!-- Supercharged -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/files/1c6e9ebf90d6d037633c9c260c30093a/logo.ico" type="image/x-icon">
+    <title>NexusCTF | Cosmic Chaos 2025</title>
+</head>
+<body>
 
-{% block content %}
-  <div class="container">
-    {{ content | safe }}
-  </div>
-{% endblock %}
+<style>
+* { 
+    box-sizing: border-box; 
+    margin: 0;
+    padding: 0;
+}
 
-{% block scripts %}
-  {{ Assets.js("assets/js/page.js") }}
-{% endblock %}
+:root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0,240,255,0.15);
+    --nx-glow: 0 0 40px rgba(0,240,255,0.3);
+}
+
+body {
+    background: var(--nx-bg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--nx-text);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+.nx-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Hero Section */
+.nx-hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.nx-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(0,240,255,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,240,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    animation: grid-move 20s linear infinite;
+}
+
+@keyframes grid-move {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.nx-hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2rem;
+}
+
+.nx-presenter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.nx-presenter-logo {
+    height: 200px;
+    width: auto;
+    filter: drop-shadow(0 0 20px rgba(0,240,255,0.3));
+}
+
+.nx-presenter-text {
+    font-size: 1rem;
+    color: var(--nx-text-dim);
+    letter-spacing: 0.1em;
+    font-weight: 500;
+}
+
+.nx-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(0,240,255,0.1);
+    border: 1px solid var(--nx-border);
+    border-radius: 999px;
+    margin-bottom: 2rem;
+    backdrop-filter: blur(10px);
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.nx-pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--nx-cyan);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0,240,255,0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(0,240,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,240,255,0); }
+}
+
+.nx-title {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff00ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,240,255,0.5));
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from { filter: drop-shadow(0 0 20px rgba(0,240,255,0.5)); }
+    to { filter: drop-shadow(0 0 30px rgba(138,43,226,0.8)); }
+}
+
+.nx-subtitle {
+    font-size: 1.25rem;
+    color: var(--nx-text-dim);
+    margin-bottom: 3rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.nx-cta {
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    color: white;
+    text-decoration: none;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,240,255,0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.nx-cta::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.nx-cta:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.nx-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,240,255,0.5);
+}
+
+/* Countdown Section */
+.nx-countdown-section {
+    padding: 80px 0;
+    background: linear-gradient(180deg, #050510 0%, #0a0a1a 100%);
+    position: relative;
+}
+
+.nx-countdown-wrapper {
+    background: rgba(0,240,255,0.03);
+    border: 1px solid var(--nx-border);
+    border-radius: 24px;
+    padding: 3rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--nx-glow);
+}
+
+.nx-countdown-title {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nx-countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.nx-countdown-item {
+    text-align: center;
+    padding: 2rem 1rem;
+    background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(138,43,226,0.05));
+    border-radius: 16px;
+    border: 1px solid var(--nx-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.nx-countdown-number {
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    line-height: 1;
+}
+
+.nx-countdown-label {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--nx-text-dim);
+    text-transform: uppercase;
+}
+
+/* Section Title */
+.nx-section-title {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 900;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Collapsible Sections */
+.nx-accordion {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.nx-accordion-item {
+    background: var(--nx-bg-card);
+    border: 1px solid var(--nx-border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.nx-accordion-item:hover {
+    border-color: rgba(0,240,255,0.3);
+}
+
+.nx-accordion-header {
+    padding: 1.5rem 2rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,240,255,0.02);
+    transition: all 0.3s ease;
+}
+
+.nx-accordion-header:hover {
+    background: rgba(0,240,255,0.05);
+}
+
+.nx-accordion-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--nx-cyan);
+}
+
+.nx-accordion-icon {
+    font-size: 1.2rem;
+    color: var(--nx-cyan);
+    transition: transform 0.3s ease;
+}
+
+.nx-accordion-item.active .nx-accordion-icon {
+    transform: rotate(180deg);
+}
+
+.nx-accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.nx-accordion-item.active .nx-accordion-content {
+    max-height: 2000px;
+}
+
+.nx-accordion-body {
+    padding: 2rem;
+    border-top: 1px solid var(--nx-border);
+}
+
+/* Info Grid & Cards */
+.nx-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.nx-info-card {
+    background: rgba(0,240,255,0.03);
+    border: 1px solid var(--nx-border);
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.nx-info-card h4 {
+    color: var(--nx-purple);
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.nx-info-list {
+    list-style: none;
+    padding: 0;
+}
+
+.nx-info-list li {
+    padding: 0.5rem 0;
+    color: var(--nx-text-dim);
+    padding-left: 1.5rem;
+    position: relative;
+}
+
+.nx-info-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--nx-cyan);
+}
+
+.nx-highlight-box {
+    background: rgba(138,43,226,0.1);
+    border: 1px solid rgba(138,43,226,0.3);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+}
+
+.nx-highlight-box strong {
+    color: var(--nx-purple);
+}
+
+/* Challenges Section */
+.nx-challenges {
+    padding: 80px 0;
+    background: var(--nx-bg);
+}
+
+.nx-challenges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.nx-challenge-card {
+    background: var(--nx-bg-card);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.nx-challenge-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--nx-cyan);
+    box-shadow: 0 20px 40px rgba(0,240,255,0.2);
+}
+
+.nx-challenge-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nx-challenge-desc {
+    color: var(--nx-text-dim);
+    font-size: 0.95rem;
+}
+
+/* Features Section */
+.nx-features {
+    padding: 80px 0;
+    background: linear-gradient(180deg, #0a0a1a 0%, #000000 100%);
+}
+
+.nx-features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 3rem;
+}
+
+.nx-feature-card {
+    background: rgba(0,240,255,0.03);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.nx-feature-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--nx-cyan);
+}
+
+.nx-feature-desc {
+    color: var(--nx-text-dim);
+    margin-bottom: 1.5rem;
+}
+
+.nx-terminal {
+    background: #000000;
+    border: 1px solid var(--nx-border);
+    border-radius: 12px;
+    padding: 1rem;
+    font-family: 'Courier New', monospace;
+    box-shadow: inset 0 0 20px rgba(0,240,255,0.05);
+}
+
+.nx-terminal-header {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--nx-border);
+}
+
+.nx-terminal-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.nx-terminal-dot:nth-child(1) { background: #ff5f56; }
+.nx-terminal-dot:nth-child(2) { background: #ffbd2e; }
+.nx-terminal-dot:nth-child(3) { background: #27c93f; }
+
+.nx-terminal-content {
+    color: var(--nx-cyan);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.nx-forum-preview {
+    background: #000000;
+    border: 1px solid var(--nx-border);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.nx-forum-post {
+    display: flex;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nx-forum-post:last-child {
+    border-bottom: none;
+}
+
+.nx-forum-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    flex-shrink: 0;
+}
+
+.nx-forum-content {
+    flex: 1;
+}
+
+.nx-forum-user {
+    color: var(--nx-cyan);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.nx-forum-text {
+    color: var(--nx-text-dim);
+    font-size: 0.9rem;
+}
+
+/* Sponsors Section */
+.nx-sponsors {
+    padding: 80px 0;
+    background: var(--nx-bg);
+}
+
+.nx-sponsors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.nx-sponsor-card {
+    background: var(--nx-bg-card);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.nx-sponsor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,240,255,0.2);
+    border-color: var(--nx-cyan);
+}
+
+.nx-sponsor-tier {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: inline-block;
+}
+
+.tier-platinum {
+    background: linear-gradient(135deg, #e5e7eb, #ffffff);
+    color: #1f2937;
+}
+
+.tier-gold {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #7c2d12;
+}
+
+.tier-silver {
+    background: linear-gradient(135deg, #d1d5db, #9ca3af);
+    color: #1f2937;
+}
+
+.tier-bronze {
+    background: linear-gradient(135deg, #cd7c2f, #b45309);
+    color: #ffffff;
+}
+
+/* Prizes Section */
+.nx-prizes {
+    padding: 80px 0;
+    background: linear-gradient(180deg, #000000 0%, #0a0a1a 100%);
+}
+
+.nx-prizes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.nx-prize-card {
+    background: rgba(0,240,255,0.03);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.nx-prize-card:hover {
+    background: rgba(0,240,255,0.05);
+    box-shadow: 0 0 30px rgba(0,240,255,0.2);
+}
+
+.nx-prize-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--nx-cyan);
+}
+
+.nx-prize-badge {
+    background: linear-gradient(135deg, rgba(0,240,255,0.2), rgba(138,43,226,0.2));
+    border: 1px solid var(--nx-cyan);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nx-prize-badge strong {
+    color: var(--nx-cyan);
+}
+
+/* Rules Section */
+.nx-rules {
+    padding: 80px 0;
+    background: var(--nx-bg);
+}
+
+/* PEP Section */
+.nx-pep {
+    padding: 80px 0;
+    background: linear-gradient(180deg, #0a0a1a 0%, #000000 100%);
+}
+
+/* Story Section */
+.nx-story {
+    padding: 80px 0;
+    background: var(--nx-bg);
+}
+
+.nx-story-card {
+    background: linear-gradient(135deg, rgba(138,43,226,0.05), rgba(0,240,255,0.03));
+    border: 1px solid var(--nx-border);
+    border-radius: 24px;
+    padding: 3rem;
+    backdrop-filter: blur(10px);
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.nx-story-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    text-align: center;
+    background: linear-gradient(135deg, var(--nx-purple), var(--nx-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nx-story-content {
+    line-height: 1.8;
+    color: var(--nx-text-dim);
+}
+
+.nx-story-content em {
+    color: var(--nx-cyan);
+    font-style: normal;
+    font-weight: 600;
+}
+
+.nx-faction-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: rgba(0,0,0,0.5);
+    border-radius: 12px;
+    border: 1px solid var(--nx-border);
+}
+
+.nx-faction {
+    padding: 0.5rem;
+    border-left: 3px solid var(--nx-cyan);
+    padding-left: 1rem;
+}
+
+.nx-faction strong {
+    color: var(--nx-cyan);
+}
+
+/* Social Section */
+.nx-social {
+    padding: 80px 0;
+    background: linear-gradient(180deg, #000000 0%, #0a0a1a 100%);
+}
+
+.nx-social-grid {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.nx-social-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background: var(--nx-bg-card);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    text-decoration: none;
+    color: var(--nx-text-dim);
+    transition: all 0.3s ease;
+    min-width: 120px;
+}
+
+.nx-social-link:hover {
+    transform: translateY(-5px);
+    border-color: var(--nx-cyan);
+    color: var(--nx-cyan);
+    box-shadow: 0 20px 40px rgba(0,240,255,0.2);
+}
+
+.nx-social-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .nx-countdown {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .nx-features-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .nx-countdown-number {
+        font-size: 2rem;
+    }
+    
+    .nx-title {
+        font-size: 3rem;
+    }
+    
+    .nx-section-title {
+        font-size: 2rem;
+    }
+    
+    .nx-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .nx-countdown {
+        grid-template-columns: 1fr;
+    }
+    
+    .nx-sponsors-grid,
+    .nx-challenges-grid,
+    .nx-prizes-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="nx-grid-bg"></div>
+
+<!-- Hero Section -->
+<section class="nx-hero">
+    <div class="nx-hero-content">
+        <div class="nx-presenter">
+            <img src="/files/7a3590b6cafe50073a36683c95c010ea/logo.png" alt="University of Sydney Cybersecurity Society" class="nx-presenter-logo">
+            <p class="nx-presenter-text">The University of Sydney Cybersecurity Society proudly presents</p>
+        </div>
+        <div class="nx-badge">
+            <span class="nx-pulse"></span>
+            <span>NEXUSCTF 2025</span>
+        </div>
+        <h1 class="nx-title">COSMIC CHAOS</h1>
+        <p class="nx-subtitle">45+ challenges • In-browser Linux terminal • Community forum • Elite cyber competition</p>
+        <a href="/register" class="nx-cta">ENTER THE NEXUS</a>
+    </div>
+</section>
+
+<!-- Countdown Section -->
+<section class="nx-countdown-section">
+    <div class="nx-container">
+        <div class="nx-countdown-wrapper">
+            <h2 class="nx-countdown-title">Competition Starts In</h2>
+            <div class="nx-countdown" id="countdown">
+                <div class="nx-countdown-item">
+                    <span class="nx-countdown-number" id="days">00</span>
+                    <span class="nx-countdown-label">Days</span>
+                </div>
+                <div class="nx-countdown-item">
+                    <span class="nx-countdown-number" id="hours">00</span>
+                    <span class="nx-countdown-label">Hours</span>
+                </div>
+                <div class="nx-countdown-item">
+                    <span class="nx-countdown-number" id="minutes">00</span>
+                    <span class="nx-countdown-label">Minutes</span>
+                </div>
+                <div class="nx-countdown-item">
+                    <span class="nx-countdown-number" id="seconds">00</span>
+                    <span class="nx-countdown-label">Seconds</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+  
+<!-- Sponsors Section -->
+<section class="nx-sponsors">
+    <div class="nx-container">
+        <h2 class="nx-section-title">OUR SPONSORS</h2>
+        <div class="nx-sponsors-grid">
+            <div class="nx-sponsor-card">
+                <h4>Sponsor Alpha</h4>
+                <span class="nx-sponsor-tier tier-platinum">Platinum</span>
+            </div>
+            <div class="nx-sponsor-card">
+                <h4>Sponsor Beta</h4>
+                <span class="nx-sponsor-tier tier-gold">Gold</span>
+            </div>
+            <div class="nx-sponsor-card">
+                <h4>Sponsor Gamma</h4>
+                <span class="nx-sponsor-tier tier-silver">Silver</span>
+            </div>
+            <div class="nx-sponsor-card">
+                <h4>Sponsor Delta</h4>
+                <span class="nx-sponsor-tier tier-bronze">Bronze</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="nx-features">
+    <div class="nx-container">
+        <h2 class="nx-section-title">PLATFORM FEATURES</h2>
+        <div class="nx-features-grid">
+            <div class="nx-feature-card">
+                <h3 class="nx-feature-title">Integrated Linux Terminal</h3>
+                <p class="nx-feature-desc">Spin up secure containerized shells to solve challenges without leaving your browser.</p>
+                <div class="nx-terminal">
+                    <div class="nx-terminal-header">
+                        <span class="nx-terminal-dot"></span>
+                        <span class="nx-terminal-dot"></span>
+                        <span class="nx-terminal-dot"></span>
+                    </div>
+                    <div class="nx-terminal-content">
+$ whoami<br>
+nexus_player<br>
+$ nc challenge.nexusctf.com 31337<br>
+NexusCTF{Challenge_Accepted}<br>
+$ python3 exploit.py<br>
+[+] Exploiting target...<br>
+[+] Shell obtained!<br>
+[*] Flag captured successfully
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nx-feature-card">
+                <h3 class="nx-feature-title">Community Forum</h3>
+                <p class="nx-feature-desc">Exchange hints, share strategies, and collaborate with fellow hackers in real-time.</p>
+                <div class="nx-forum-preview">
+                    <div class="nx-forum-post">
+                        <div class="nx-forum-avatar"></div>
+                        <div class="nx-forum-content">
+                            <div class="nx-forum-user">@cyber_ninja</div>
+                            <div class="nx-forum-text">Just solved the crypto challenge! The key rotation was tricky.</div>
+                        </div>
+                    </div>
+                    <div class="nx-forum-post">
+                        <div class="nx-forum-avatar"></div>
+                        <div class="nx-forum-content">
+                            <div class="nx-forum-user">@hack_master</div>
+                            <div class="nx-forum-text">Anyone working on the web exploitation? Found an interesting vector...</div>
+                        </div>
+                    </div>
+                    <div class="nx-forum-post">
+                        <div class="nx-forum-avatar"></div>
+                        <div class="nx-forum-content">
+                            <div class="nx-forum-user">@nexus_pro</div>
+                            <div class="nx-forum-text">Great teamwork everyone! Let's crack these challenges!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Challenges Section -->
+<section class="nx-challenges">
+    <div class="nx-container">
+        <h2 class="nx-section-title">CHALLENGE CATEGORIES</h2>
+        <div class="nx-challenges-grid">
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">Cryptography</h3>
+                <p class="nx-challenge-desc">Classical and modern cryptographic challenges, hash cracking, steganography, encoding puzzles</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">Web Exploitation</h3>
+                <p class="nx-challenge-desc">XSS, SQLi, SSRF, authentication bypass, insecure APIs, session management flaws</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">Binary Exploitation</h3>
+                <p class="nx-challenge-desc">Buffer overflows, ROP chains, format string bugs, heap exploitation, custom binaries</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">Reverse Engineering</h3>
+                <p class="nx-challenge-desc">Disassembling binaries, obfuscated code analysis, firmware reverse engineering</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">Forensics</h3>
+                <p class="nx-challenge-desc">Memory dumps, disk images, network captures, metadata extraction, file carving</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">OSINT</h3>
+                <p class="nx-challenge-desc">Open-source intelligence, social media hunting, geolocation, metadata analysis</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">AI/ML Security</h3>
+                <p class="nx-challenge-desc">Adversarial attacks, model extraction, data poisoning, prompt injection vulnerabilities</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">Radio/Signals</h3>
+                <p class="nx-challenge-desc">SDR analysis, signal decoding, modulation techniques, frequency spectrum puzzles</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">Blockchain</h3>
+                <p class="nx-challenge-desc">Smart contract vulnerabilities, wallet analysis, transaction tracing, DeFi exploits</p>
+            </div>
+            <div class="nx-challenge-card">
+                <h3 class="nx-challenge-title">Cloud/Container</h3>
+                <p class="nx-challenge-desc">Docker/Kubernetes misconfigurations, cloud service abuse, serverless security flaws</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Prizes Section -->
+<section class="nx-prizes">
+    <div class="nx-container">
+        <h2 class="nx-section-title">PRIZES & AWARDS</h2>
+        <div class="nx-prizes-grid">
+            <div class="nx-prize-card">
+                <h3 class="nx-prize-title">Competition Awards</h3>
+                <div class="nx-prize-badge">
+                    <span>🥇</span>
+                    <strong>1st Place:</strong> $200
+                </div>
+                <div class="nx-prize-badge">
+                    <span>🥈</span>
+                    <strong>2nd Place:</strong> $100
+                </div>
+                <div class="nx-prize-badge">
+                    <span>🥉</span>
+                    <strong>3rd Place:</strong> $50
+                </div>
+            </div>
+            
+            <div class="nx-prize-card">
+                <h3 class="nx-prize-title">Special Recognition</h3>
+                <div class="nx-prize-badge">
+                    <span>✍️</span>
+                    <strong>Best Write-up:</strong> $50
+                </div>
+                <div class="nx-prize-badge">
+                    <span>⚡</span>
+                    <strong>First Blood:</strong> Social media shoutout
+                </div>
+                <div class="nx-prize-badge">
+                    <span>📜</span>
+                    <strong>Top 10:</strong> CTF Certificate
+                </div>
+            </div>
+            
+            <div class="nx-prize-card">
+                <h3 class="nx-prize-title">Eligibility Requirements</h3>
+                <ul class="nx-info-list">
+                    <li>Must be enrolled at an Australian university</li>
+                    <li>Organizers and executives excluded from prizes</li>
+                    <li>Teams with prefixed "[SUCSS Execs]" compete for fun only</li>
+                    <li>Awards advance to next qualifying team if winners ineligible</li>
+                    <li>Best write-up judged by previous CTF winners</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Rules Section -->
+<section class="nx-rules">
+    <div class="nx-container">
+        <h2 class="nx-section-title">COMPETITION RULES</h2>
+        <div class="nx-accordion">
+            <!-- Player Conduct -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Player Conduct & Ethics</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <ul class="nx-info-list">
+                            <li>Treat all participants, organizers, and volunteers with respect</li>
+                            <li>No harassment, threats, hate speech, or targeted attacks</li>
+                            <li>No dishonest tactics or attempts to gain unfair advantages</li>
+                            <li>Avoid "social engineering" other teams or administrators</li>
+                            <li>Do not privately ask admins or puzzle makers for hints</li>
+                            <li>Maintain professional conduct throughout the competition</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Formation -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Team Formation & Registration</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <div class="nx-info-grid">
+                            <div class="nx-info-card">
+                                <h4>Individual Participation</h4>
+                                <ul class="nx-info-list">
+                                    <li>Exactly 1 member team</li>
+                                    <li>Complete challenges solo</li>
+                                    <li>Eligible for individual awards</li>
+                                </ul>
+                            </div>
+                            <div class="nx-info-card">
+                                <h4>Team Participation</h4>
+                                <ul class="nx-info-list">
+                                    <li>2-4 members per team</li>
+                                    <li>Collaborative problem solving</li>
+                                    <li>Shared team scoreboard</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="nx-highlight-box" style="margin-top: 1.5rem;">
+                            <strong>Important:</strong> Each participant may only join one team. No "smurfing" or multiple identities allowed. Sharing hints, solutions, or flags between teams is strictly forbidden.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Rules -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Technical Rules & Infrastructure</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <div class="nx-info-grid">
+                            <div class="nx-info-card">
+                                <h4>Prohibited Activities</h4>
+                                <ul class="nx-info-list">
+                                    <li>DDoS attacks on CTF platform or challenge servers</li>
+                                    <li>Tampering with CTFd, scoreboard, or user data</li>
+                                    <li>Abusing rate limits or login brute forcing</li>
+                                    <li>Mass automated flag submissions</li>
+                                    <li>Continuous automated traffic against infrastructure</li>
+                                </ul>
+                            </div>
+                            <div class="nx-info-card">
+                                <h4>Flag Format</h4>
+                                <ul class="nx-info-list">
+                                    <li>Standard format: NexusCTF{example_flag}</li>
+                                    <li>Alternative formats specified per challenge</li>
+                                    <li>Case-sensitive submissions</li>
+                                    <li>No partial credit for incorrect format</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools & AI Policy -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Tool Usage & AI Policy</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <div class="nx-info-grid">
+                            <div class="nx-info-card">
+                                <h4>Permitted Tools</h4>
+                                <ul class="nx-info-list">
+                                    <li>Automation scripts (Python, Burp macros, pwntools)</li>
+                                    <li>Standard penetration testing tools</li>
+                                    <li>Local brute forcing for challenge analysis</li>
+                                    <li>Password guessing when explicitly required</li>
+                                    <li>Custom exploit development tools</li>
+                                </ul>
+                            </div>
+                            <div class="nx-info-card">
+                                <h4>AI Usage Restrictions</h4>
+                                <ul class="nx-info-list">
+                                    <li>AI assistance permitted with limitations</li>
+                                    <li>Do NOT upload actual flags to public AI models</li>
+                                    <li>Do NOT paste challenge source code to non-local AI</li>
+                                    <li>You are responsible for verifying AI-generated content</li>
+                                    <li>Local AI models have no restrictions</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eligibility -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Participation Eligibility</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <ul class="nx-info-list">
+                            <li>Open to all Australian university students</li>
+                            <li>Undergraduate, postgraduate, and doctorate students welcome</li>
+                            <li>Must be currently enrolled in coursework</li>
+                            <li>Executives with flag access can participate but cannot win prizes</li>
+                            <li>Executive teams must use "[SUCCS Execs]" prefix</li>
+                            <li>Valid university email required for registration</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Competition Integrity -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Competition Integrity & Disputes</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <div class="nx-info-grid">
+                            <div class="nx-info-card">
+                                <h4>Fair Play Requirements</h4>
+                                <ul class="nx-info-list">
+                                    <li>No collaboration between different teams</li>
+                                    <li>No sharing of solutions or methodologies</li>
+                                    <li>Respect challenge infrastructure limitations</li>
+                                    <li>Report technical issues to organizers promptly</li>
+                                </ul>
+                            </div>
+                            <div class="nx-info-card">
+                                <h4>Dispute Resolution</h4>
+                                <ul class="nx-info-list">
+                                    <li>Organizers have final decision on rule interpretations</li>
+                                    <li>Technical disputes reviewed by challenge authors</li>
+                                    <li>Misconduct may result in team disqualification</li>
+                                    <li>Appeals must be submitted within 24 hours</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PEP Section -->
+<section class="nx-pep">
+    <div class="nx-container">
+        <h2 class="nx-section-title">PEP HOURS CERTIFICATION</h2>
+        <div class="nx-accordion">
+            <!-- Team PEP Requirements -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Team Participation Requirements (40 Hours)</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <div class="nx-highlight-box">
+                            <strong>Certification:</strong> 40 PEP hours per team member upon meeting all requirements
+                        </div>
+                        <div class="nx-info-grid" style="margin-top: 1.5rem;">
+                            <div class="nx-info-card">
+                                <h4>Team Requirements</h4>
+                                <ul class="nx-info-list">
+                                    <li>Team size: 2-4 members</li>
+                                    <li>Team must solve at least 12 challenges total</li>
+                                    <li>Register with valid Sydney University email</li>
+                                </ul>
+                            </div>
+                            <div class="nx-info-card">
+                                <h4>Individual Requirements</h4>
+                                <ul class="nx-info-list">
+                                    <li>Each member must solve at least 2 challenges personally</li>
+                                    <li>Correct unikey required (no exceptions for typos)</li>
+                                    <li>Must be Faculty of Engineering student</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Individual PEP Requirements -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Individual Participation Requirements (40 Hours)</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <div class="nx-highlight-box">
+                            <strong>Certification:</strong> 40 PEP hours for solo participants meeting all requirements
+                        </div>
+                        <ul class="nx-info-list" style="margin-top: 1.5rem;">
+                            <li>Team size: Exactly 1 member (solo participant)</li>
+                            <li>Must solve at least 9 challenges</li>
+                            <li>Register with valid Sydney University email</li>
+                            <li>Correct unikey required (no exceptions for typos)</li>
+                            <li>Must be Faculty of Engineering student</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Important PEP Information -->
+            <div class="nx-accordion-item">
+                <div class="nx-accordion-header" onclick="toggleAccordion(this)">
+                    <h3 class="nx-accordion-title">Important PEP Information</h3>
+                    <span class="nx-accordion-icon">▼</span>
+                </div>
+                <div class="nx-accordion-content">
+                    <div class="nx-accordion-body">
+                        <div class="nx-highlight-box">
+                            <strong>Critical:</strong> No partial hours awarded. Must meet full requirements for 40-hour certification.
+                        </div>
+                        <ul class="nx-info-list" style="margin-top: 1.5rem;">
+                            <li>Separate PEP hours Google form required for verification</li>
+                            <li>Incorrect unikey results in no PEP hours (verify carefully)</li>
+                            <li>Only Engineering Faculty students eligible</li>
+                            <li>Platform automatically tracks individual contributions</li>
+                            <li>All requirements must be met during competition period</li>
+                            <li>PEP hours confirmed after competition ends and verification complete</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Story Section -->
+<section class="nx-story">
+    <div class="nx-container">
+        <h2 class="nx-section-title">THE NEXUS PROTOCOL</h2>
+        <div class="nx-story-card">
+            <h3 class="nx-story-title">YEAR 2100: COSMIC CHAOS</h3>
+            <div class="nx-story-content">
+                <p>Humanity has shattered the chains of Earth's gravity and spread across the solar system like digital wildfire. Mars thrums with industrial might, the asteroid belt gleams with mining operations, and even the moons of Jupiter host sprawling colonies connected by the <em>Quantum Nexus Network</em>: the backbone of interstellar civilization.</p>
+                
+                <p>You are elite hackers-for-hire, operating from the shadows of space stations and the depths of digital networks. Your ship is your sanctuary, your crew is your family, and your skills are your survival. In this vast frontier where corporate wars rage in boardrooms and cyberspace alike, only one currency matters: <em>credits</em>.</p>
+                
+                <p>Six major factions compete for control of the network, each seeking skilled hackers to maintain their digital dominance:</p>
+                
+                <div class="nx-faction-grid">
+                    <div class="nx-faction">
+                        <strong>UPDC</strong><br>
+                        <small>Government cyber-defense</small>
+                    </div>
+                    <div class="nx-faction">
+                        <strong>AXION</strong><br>
+                        <small>Corporate data miners</small>
+                    </div>
+                    <div class="nx-faction">
+                        <strong>POLARIS</strong><br>
+                        <small>Supply chain security</small>
+                    </div>
+                    <div class="nx-faction">
+                        <strong>MPLF</strong><br>
+                        <small>Digital revolutionaries</small>
+                    </div>
+                    <div class="nx-faction">
+                        <strong>BANDITS</strong><br>
+                        <small>Chaos merchants</small>
+                    </div>
+                    <div class="nx-faction">
+                        <strong>ÆTHERIC</strong><br>
+                        <small>Quantum researchers</small>
+                    </div>
+                </div>
+                
+                <p style="text-align: center; margin-top: 2rem; color: var(--nx-cyan);">
+                    <em>Choose your faction. Accept your contracts. Leave your mark on the stars.</em>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Social Section -->
+<section class="nx-social">
+    <div class="nx-container">
+        <h2 class="nx-section-title">CONNECT</h2>
+        <div class="nx-social-grid">
+            <a href="https://discord.com/invite/gUGqmt4Gqf" class="nx-social-link">
+                <img src="https://cdn0.iconfinder.com/data/icons/free-social-media-set/24/discord-512.png" alt="Discord" class="nx-social-icon">
+                <span>Discord</span>
+            </a>
+            <a href="https://www.linkedin.com/company/usyd-csec/" class="nx-social-link">
+                <img src="https://cdn2.iconfinder.com/data/icons/social-media-2285/512/1_Linkedin_unofficial_colored_svg-512.png" alt="LinkedIn" class="nx-social-icon">
+                <span>LinkedIn</span>
+            </a>
+            <a href="https://www.instagram.com/usyd_cybersoc/" class="nx-social-link">
+                <img src="https://cdn2.iconfinder.com/data/icons/social-media-applications/64/social_media_applications_3-instagram-512.png" alt="Instagram" class="nx-social-icon">
+                <span>Instagram</span>
+            </a>
+            <a href="https://www.facebook.com/people/USYD-Cybersecurity-Society/61552628758945/" class="nx-social-link">
+                <img src="https://cdn2.iconfinder.com/data/icons/social-media-2285/512/1_Facebook_colored_svg_copy-512.png" alt="Facebook" class="nx-social-icon">
+                <span>Facebook</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+  <script src="/files/73799af609c3023631bf903bbd178561/landing.js"></script>
+<script>
+// Countdown Timer
+function updateCountdown() {
+    const startDate = new Date('2025-09-29T12:00:00+11:00').getTime();
+    const endDate = new Date('2025-10-02T12:00:00+11:00').getTime();
+    const now = new Date().getTime();
+
+    let targetDate;
+    let titleText;
+
+    if (now < startDate) {
+        targetDate = startDate;
+        titleText = "Competition Starts In";
+    } else if (now >= startDate && now < endDate) {
+        targetDate = endDate;
+        titleText = "Competition Ends In";
+    } else {
+        document.querySelector('.nx-countdown-title').textContent = "Competition Complete";
+        document.getElementById('countdown').style.display = "none";
+        return;
+    }
+
+    document.querySelector('.nx-countdown-title').textContent = titleText;
+
+    const difference = targetDate - now;
+    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+    document.getElementById('days').textContent = days.toString().padStart(2, '0');
+    document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+    document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+    document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+}
+
+setInterval(updateCountdown, 1000);
+updateCountdown();
+  
+// Accordion functionality
+function toggleAccordion(header) {
+    const item = header.parentElement;
+    const allItems = document.querySelectorAll('.nx-accordion-item');
+    
+    // Close all other accordion items
+    allItems.forEach(otherItem => {
+        if (otherItem !== item && otherItem.classList.contains('active')) {
+            otherItem.classList.remove('active');
+        }
+    });
+    
+    // Toggle current item
+    item.classList.toggle('active');
+}
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+});
+</script>
+
+</body>
+</html>

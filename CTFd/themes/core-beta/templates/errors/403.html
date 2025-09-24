@@ -2,17 +2,274 @@
 
 {% block content %}
 
-<div class="container">
-	<div class="row">
-		<div class="col-md-12">
-			<div class="pt-5 mt-5 text-center">
-				<h1>{{ error }}</h1>
-				<hr class="w-50 m-auto">
-				<br/>
-				<h2>{% trans %}403 Forbidden{% endtrans %}</h2>
-			</div>
-		</div>
-	</div>
+<style>
+:root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0,240,255,0.15);
+    --nx-glow: 0 0 40px rgba(0,240,255,0.3);
+}
+
+body {
+    background: var(--nx-bg);
+    color: var(--nx-text);
+}
+
+.nx-error-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.nx-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(0,240,255,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,240,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    animation: grid-move 20s linear infinite;
+}
+
+@keyframes grid-move {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.nx-error-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2rem;
+    max-width: 800px;
+}
+
+.nx-error-title {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff00ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,240,255,0.5));
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from { filter: drop-shadow(0 0 20px rgba(0,240,255,0.5)); }
+    to { filter: drop-shadow(0 0 30px rgba(138,43,226,0.8)); }
+}
+
+.nx-error-message {
+    font-size: 1.25rem;
+    color: var(--nx-text-dim);
+    margin-bottom: 2rem;
+}
+
+.nx-countdown-wrapper {
+    background: rgba(0,240,255,0.03);
+    border: 1px solid var(--nx-border);
+    border-radius: 24px;
+    padding: 3rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--nx-glow);
+    margin: 2rem 0;
+}
+
+.nx-countdown-title {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nx-countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.nx-countdown-item {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(138,43,226,0.05));
+    border-radius: 16px;
+    border: 1px solid var(--nx-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.nx-countdown-number {
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    line-height: 1;
+}
+
+.nx-countdown-label {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--nx-text-dim);
+    text-transform: uppercase;
+}
+
+.nx-error-card {
+    background: rgba(0,240,255,0.03);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--nx-glow);
+    margin-bottom: 2rem;
+}
+
+.nx-pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--nx-cyan);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    display: inline-block;
+    margin-right: 0.5rem;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0,240,255,0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(0,240,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,240,255,0); }
+}
+
+.nx-back-button {
+    display: inline-block;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    color: white;
+    text-decoration: none;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,240,255,0.3);
+    margin-top: 1rem;
+}
+
+.nx-back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,240,255,0.5);
+    color: white;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .nx-countdown {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .nx-countdown-number {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .nx-countdown {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="nx-grid-bg"></div>
+
+<div class="nx-error-container">
+    <div class="nx-error-content">
+        <h1 class="nx-error-title">ACCESS DENIED</h1>
+        
+        {% if error == "NexusCTF has not started yet" or error == "Challenge Visibility is set to Admins Only" %}
+            <div class="nx-error-message">
+                <span class="nx-pulse"></span>
+                NEXUS PROTOCOL INITIALIZATION IN PROGRESS
+            </div>
+            
+            <div class="nx-countdown-wrapper">
+                <h2 class="nx-countdown-title">Competition Starts In</h2>
+                <div class="nx-countdown" id="countdown">
+                    <div class="nx-countdown-item">
+                        <span class="nx-countdown-number" id="days">00</span>
+                        <span class="nx-countdown-label">Days</span>
+                    </div>
+                    <div class="nx-countdown-item">
+                        <span class="nx-countdown-number" id="hours">00</span>
+                        <span class="nx-countdown-label">Hours</span>
+                    </div>
+                    <div class="nx-countdown-item">
+                        <span class="nx-countdown-number" id="minutes">00</span>
+                        <span class="nx-countdown-label">Minutes</span>
+                    </div>
+                    <div class="nx-countdown-item">
+                        <span class="nx-countdown-number" id="seconds">00</span>
+                        <span class="nx-countdown-label">Seconds</span>
+                    </div>
+                </div>
+            </div>
+            
+            <script>
+                function updateCountdown() {
+                    const startDate = new Date('2025-09-29T12:00:00+11:00').getTime();
+                    const now = new Date().getTime();
+                    const difference = startDate - now;
+
+                    if (difference <= 0) {
+                        document.querySelector('.nx-countdown-title').textContent = "Competition Starting...";
+                        document.getElementById('countdown').innerHTML = '<div style="font-size: 2rem; color: var(--nx-cyan);">NEXUS ACTIVATED</div>';
+                        return;
+                    }
+
+                    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+                    document.getElementById('days').textContent = days.toString().padStart(2, '0');
+                    document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+                    document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+                    document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+                }
+
+                setInterval(updateCountdown, 1000);
+                updateCountdown();
+            </script>
+        {% else %}
+            <div class="nx-error-card">
+                <div class="nx-error-message">
+                    <span class="nx-pulse"></span>
+                    {{ error }}
+                </div>
+                <div style="font-size: 4rem; color: var(--nx-text-dim); margin: 1rem 0;">403</div>
+                <div style="color: var(--nx-text-dim);">FORBIDDEN SECTOR</div>
+            </div>
+        {% endif %}
+        
+        <a href="{{ url_for('views.static_html') }}" class="nx-back-button">RETURN TO NEXUS</a>
+    </div>
 </div>
 
 {% endblock %}

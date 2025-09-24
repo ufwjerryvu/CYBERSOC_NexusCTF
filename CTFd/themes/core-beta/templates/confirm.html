@@ -1,53 +1,295 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
-    <div class="container">
-      <h1>
-        {% trans %}Confirm{% endtrans %}
-      </h1>
-    </div>
-  </div>
 
-  <div class="container">
-    <div class="row">
-      <div class="col-md-10 col-lg-8 col-xl-6 offset-md-1 offset-lg-2 offset-xl-3">
+<style>
+:root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0,240,255,0.15);
+    --nx-glow: 0 0 40px rgba(0,240,255,0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--nx-bg);
+    color: var(--nx-text);
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.nx-page-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.nx-grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(0,240,255,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,240,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    animation: grid-move 20s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes grid-move {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.nx-form-wrapper {
+    width: 100%;
+    max-width: 600px;
+    position: relative;
+    z-index: 10;
+}
+
+.nx-form-card {
+    background: linear-gradient(135deg, rgba(0,240,255,0.05), rgba(138,43,226,0.05));
+    border: 1px solid var(--nx-border);
+    border-radius: 32px;
+    padding: 4rem 3rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 
+        0 0 60px rgba(0,240,255,0.2),
+        inset 0 0 60px rgba(0,240,255,0.05);
+    text-align: center;
+}
+
+.nx-title {
+    font-size: 3rem;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple), var(--nx-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glow-pulse 2s ease-in-out infinite;
+    letter-spacing: 2px;
+}
+
+.nx-message {
+    color: var(--nx-text);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.nx-divider {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--nx-cyan), transparent);
+    margin: 3rem 0;
+    border-radius: 1px;
+}
+
+@keyframes glow-pulse {
+    0%, 100% { filter: drop-shadow(0 0 25px rgba(0,240,255,0.5)); }
+    50% { filter: drop-shadow(0 0 35px rgba(138,43,226,0.6)); }
+}
+
+.nx-button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.nx-btn {
+    padding: 1rem 1.5rem;
+    border: none;
+    border-radius: 16px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nx-btn-primary {
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    color: white;
+    box-shadow: 
+        0 8px 25px rgba(0,240,255,0.3),
+        inset 0 0 15px rgba(255,255,255,0.1);
+}
+
+.nx-btn-secondary {
+    background: rgba(0,0,0,0.4);
+    color: var(--nx-text);
+    border: 2px solid rgba(148,163,184,0.3);
+    box-shadow: 
+        0 8px 25px rgba(0,0,0,0.2),
+        inset 0 0 15px rgba(255,255,255,0.05);
+}
+
+.nx-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+}
+
+.nx-btn:hover {
+    transform: translateY(-2px);
+}
+
+.nx-btn-primary:hover {
+    box-shadow: 
+        0 12px 35px rgba(0,240,255,0.5),
+        inset 0 0 25px rgba(255,255,255,0.2);
+}
+
+.nx-btn-secondary:hover {
+    border-color: rgba(148,163,184,0.6);
+    box-shadow: 
+        0 12px 35px rgba(148,163,184,0.2),
+        inset 0 0 25px rgba(255,255,255,0.1);
+}
+
+.nx-btn:hover::before {
+    left: 100%;
+}
+
+.nx-btn:active {
+    transform: translateY(0);
+}
+
+.nx-floating-particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.nx-particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--nx-cyan);
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: float-up 12s linear infinite;
+}
+
+@keyframes float-up {
+    0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.4;
+    }
+    90% {
+        opacity: 0.4;
+    }
+    100% {
+        transform: translateY(-100vh) translateX(100px);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .nx-form-card {
+        padding: 3rem 2rem;
+    }
+    
+    .nx-title {
+        font-size: 2.5rem;
+    }
+    
+    .nx-message {
+        font-size: 1rem;
+    }
+    
+    .nx-button-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .nx-btn {
+        padding: 1.25rem 1.5rem;
+        font-size: 1rem;
+    }
+}
+</style>
+
+<div class="nx-page-container">
+    <div class="nx-grid-bg"></div>
+    
+    <div class="nx-floating-particles">
+        <div class="nx-particle" style="left: 15%; animation-delay: 0s;"></div>
+        <div class="nx-particle" style="left: 35%; animation-delay: 3s;"></div>
+        <div class="nx-particle" style="left: 55%; animation-delay: 6s;"></div>
+        <div class="nx-particle" style="left: 75%; animation-delay: 9s;"></div>
+    </div>
+    
+    <div class="nx-form-wrapper">
         {% include "components/errors.html" %}
-
-        <h5 class="text-center">
-          {% trans %}We've sent a confirmation email to your email address.{% endtrans %}
-        </h5>
-
-        <br>
-
-        <h5 class="text-center">
-          {% trans %}Please click the link in that email to confirm your account.{% endtrans %}
-        </h5>
-
-        <br>
-
-        <h5 class="text-center">
-          {% trans %}If the email doesn’t arrive, check your spam folder or contact an administrator to manually verify your account.{% endtrans %}
-        </h5>
-
-        <hr>
-
-        {% with form = Forms.auth.ConfirmForm() %}
-          <form method="POST" action="{{ url_for('auth.confirm') }}">
-            <div class="row">
-              <div class="mb-3 col-md-6">
-                {{ form.submit(class="btn btn-primary w-100") }}
-              </div>
-              <div class="mb-3 col-md-6">
-                <a href="{{ url_for('views.settings') }}" class="btn btn-secondary w-100">
-                  {% trans %}Change Email Address{% endtrans %}
-                </a>
-              </div>
-              {{ form.nonce() }}
+        
+        <div class="nx-form-card">
+            <h1 class="nx-title">{% trans %}Confirm{% endtrans %}</h1>
+            <div class="nx-message">
+                {% trans %}We've sent a confirmation email to your email address.{% endtrans %}
             </div>
-          </form>
-        {% endwith %}
-      </div>
+            
+            <div class="nx-message">
+                {% trans %}Please click the link in that email to confirm your account.{% endtrans %}
+            </div>
+            
+            <div class="nx-message">
+                {% trans %}If the email doesn't arrive, check your spam folder or contact an administrator to manually verify your account.{% endtrans %}
+            </div>
+
+            <div class="nx-message">
+              <b>Important: </b> if you need PEP hours, please sign in with your Sydney University account. We will check your PEP hours against a valid university email.
+            </div>
+
+            <div class="nx-divider"></div>
+
+            {% with form = Forms.auth.ConfirmForm() %}
+                <form method="POST" action="{{ url_for('auth.confirm') }}">
+                    <div class="nx-button-row">
+                        {{ form.submit(class="nx-btn nx-btn-primary") }}
+                        <a href="{{ url_for('views.settings') }}" class="nx-btn nx-btn-secondary">
+                            {% trans %}Change Email Address{% endtrans %}
+                        </a>
+                    </div>
+                    {{ form.nonce() }}
+                </form>
+            {% endwith %}
+        </div>
     </div>
-  </div>
+</div>
+
 {% endblock %}

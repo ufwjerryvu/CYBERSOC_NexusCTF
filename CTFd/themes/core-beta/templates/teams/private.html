@@ -1,458 +1,526 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div id="team-edit-modal" class="modal fade">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-action text-center w-100">{% trans %}Edit Team{% endtrans %}</h2>
-          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="Close">
-          </button>
-        </div>
+<style>
+  * {
+    box-sizing: border-box;
+  }
 
-        <div class="modal-body clearfix" x-data="TeamEditModal">
-          {% with form = Forms.teams.TeamSettingsForm(obj=team) %}
-            {% from "macros/forms.html" import render_extra_fields %}
-            <form id="team-info-form" method="POST" @submit.prevent="updateProfile()">
+  :root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0, 240, 255, 0.15);
+    --nx-glow: 0 0 40px rgba(0, 240, 255, 0.3);
+    --nx-success: #22c55e;
+    --nx-danger: #ef4444;
+  }
 
-              <div class="mb-2">
-                <b>{{ form.name.label(clas="mb-2") }}</b>
-                {{ form.name(class="form-control") }}
-                <small class="form-text text-muted">
-                  {{ form.name.description }}
-                </small>
-              </div>
+  body {
+    background: var(--nx-bg);
+    color: var(--nx-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+  }
 
-              <div class="mb-2">
-                <b>{{ form.password.label(clas="mb-2") }}</b>
-                {{ form.password(class="form-control") }}
-                <small class="form-text text-muted">
-                  {{ form.password.description }}
-                </small>
-              </div>
+  .nx-team-hero {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.1) 0%, rgba(138, 43, 226, 0.1) 100%);
+    border-bottom: 1px solid var(--nx-border);
+    padding: 3rem 0;
+    position: relative;
+    overflow: hidden;
+  }
 
-              <div class="mb-2">
-                <b>{{ form.confirm.label(clas="mb-2") }}</b>
-                {{ form.confirm(class="form-control") }}
-                <small class="form-text text-muted">
-                  {{ form.confirm.description }}
-                </small>
-              </div>
+  .nx-team-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+  }
 
-              <div class="mb-2">
-                <b>{{ form.website.label(clas="mb-2") }}</b>
-                {{ form.website(class="form-control") }}
-                <small class="form-text text-muted">
-                  {{ form.website.description }}
-                </small>
-              </div>
+  .nx-team-name {
+    font-size: 3rem;
+    font-weight: 900;
+    margin: 0;
+    background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff00ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0, 240, 255, 0.5));
+    position: relative;
+    z-index: 10;
+  }
 
-              <div class="mb-2">
-                <b>{{ form.affiliation.label(clas="mb-2") }}</b>
-                {{ form.affiliation(class="form-control") }}
-                <small class="form-text text-muted">
-                  {{ form.affiliation.description }}
-                </small>
-              </div>
+  .nx-team-badge {
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    margin: 0.25rem;
+    display: inline-block;
+    box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+    text-decoration: none;
+  }
 
-              <div class="mb-2">
-                <b>{{ form.country.label(clas="mb-2") }}</b>
-                {{ form.country(class="form-select") }}
-                <small class="form-text text-muted">
-                  {{ form.country.description }}
-                </small>
-              </div>
+  .nx-team-badge:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(0, 240, 255, 0.5);
+  }
 
-              <hr>
+  .nx-team-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+  }
 
-              {{ render_extra_fields(form.extra) }}
+  .nx-stat-item {
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(0, 240, 255, 0.1);
+    border-radius: 12px;
+    border: 1px solid var(--nx-border);
+    backdrop-filter: blur(10px);
+    min-width: 120px;
+  }
 
-              <div id="results">
-                <div
-                    class="alert alert-success alert-dismissible submit-row"
-                    role="alert" x-cloak="success" x-show="success"
-                >
-                  <strong>Success!</strong>
-                  {% trans %}Your team's profile has been updated{% endtrans %}
-                  <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="Close">
-                  </button>
-                </div>
+  .nx-stat-value {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--nx-cyan);
+    display: block;
+  }
 
-                <template x-for="(msg, idx) in errors" :key="idx">
-                  <div class="alert alert-danger alert-dismissible" role="alert">
-                    <span class="sr-only">{% trans %}Error:{% endtrans %}</span>
-                    <span x-text="msg"></span>
+  .nx-stat-label {
+    font-size: 0.9rem;
+    color: var(--nx-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
 
-                    <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="Close">
-                    </button>
-                  </div>
-                </template>
-              </div>
+  .nx-team-field {
+    color: var(--nx-cyan);
+    font-weight: 600;
+    margin: 1rem 0;
+    font-size: 1.1rem;
+  }
 
-              {{ form.submit(class="btn btn-primary float-end px-4 modal-action") }}
-            </form>
-          {% endwith %}
-        </div>
-      </div>
+  .nx-team-field span {
+    color: var(--nx-text);
+  }
+
+  .nx-website-link {
+    color: var(--nx-cyan);
+    padding: 1rem;
+    background: rgba(0, 240, 255, 0.1);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    display: inline-block;
+    margin-top: 1rem;
+  }
+
+  .nx-website-link:hover {
+    color: var(--nx-cyan);
+    background: rgba(0, 240, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 240, 255, 0.4);
+  }
+
+  .nx-content-card {
+    background: var(--nx-bg-card);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--nx-glow);
+  }
+
+  .nx-section-title {
+    color: var(--nx-cyan);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--nx-border);
+    padding-bottom: 0.5rem;
+  }
+
+  .nx-table {
+    width: 100%;
+    background: transparent;
+    border-collapse: collapse;
+  }
+
+  .nx-table th {
+    background: rgba(0, 240, 255, 0.1);
+    color: var(--nx-cyan);
+    font-weight: 600;
+    padding: 1rem;
+    border-bottom: 1px solid var(--nx-border);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .nx-table td {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+    color: var(--nx-text);
+  }
+
+  .nx-table tbody tr:hover {
+    background: rgba(0, 240, 255, 0.05);
+  }
+
+  .nx-table a {
+    color: var(--nx-cyan);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .nx-table a:hover {
+    color: var(--nx-pink);
+  }
+
+  .nx-progress {
+    background: rgba(0, 240, 255, 0.1);
+    border-radius: 8px;
+    height: 20px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 1rem;
+  }
+
+  .nx-progress-bar {
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+
+  .nx-award-item {
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid var(--nx-border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .nx-award-icon {
+    color: var(--nx-cyan);
+    margin-bottom: 1rem;
+  }
+
+  .nx-empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--nx-text-dim);
+    font-size: 1.2rem;
+    opacity: 0.8;
+  }
+
+  .nx-divider {
+    width: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--nx-border), transparent);
+    margin: 2rem auto;
+    border: none;
+  }
+
+  .nx-action-btn {
+    background: rgba(0, 240, 255, 0.1);
+    color: var(--nx-cyan);
+    border: 1px solid var(--nx-border);
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem;
+    text-decoration: none;
+  }
+
+  .nx-action-btn:hover {
+    background: rgba(0, 240, 255, 0.2);
+    transform: translateY(-2px);
+    color: var(--nx-cyan);
+  }
+
+  .nx-action-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
+  }
+
+  .nx-captain-badge {
+    background: linear-gradient(135deg, var(--nx-purple), var(--nx-pink));
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    margin-left: 0.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .nx-team-name {
+      font-size: 2rem;
+    }
+    
+    .nx-content-card {
+      padding: 1rem;
+    }
+    
+    .nx-team-stats {
+      gap: 1rem;
+    }
+    
+    .nx-stat-value {
+      font-size: 2rem;
+    }
+    
+    .nx-action-container {
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .nx-action-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="nx-team-hero">
+  <div class="container">
+    <h1 class="nx-team-name">Team</h1>
+
+    <div class="text-center">
+      <span class="nx-team-badge" style="font-size: 1.5rem; padding: 0.75rem 1.5rem;">
+        {{ team.name }}
+      </span>
     </div>
-  </div>
 
-  <div id="team-captain-modal" x-data="TeamCaptainModal" class="modal fade">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-action text-center w-100">{% trans %}Choose Captain{% endtrans %}</h2>
-          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="Close">
-          </button>
-        </div>
-        <div class="modal-body clearfix">
-          {% with form = Forms.teams.TeamCaptainForm(captain_id=team.captain_id) %}
-            <form id="team-captain-form" method="POST" @submit.prevent="updateCaptain()">
-              <div class="mb-3">
-                {{ form.captain_id.label(class="form-label") }}
-                {% for member in team.members %}
-                  {# Append members to the select choices #}
-                  {% set _ = form.captain_id.choices.append((member.id, member.name)) %}
-                {% endfor %}
-                {{ form.captain_id(class="form-select mb-2") }}
-              </div>
-              <div id="results">
-                <div
-                    class="alert alert-success alert-dismissible submit-row"
-                    role="alert"
-                    x-cloak="success"
-                    x-show="success"
-                >
-                  <strong>Success!</strong>
-                  {% trans %}Your captain rights have been transferred{% endtrans %}
-                  <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="Close">
-                  </button>
-                </div>
-                <template x-for="(msg, idx) in errors" :key="idx">
-                  <div class="alert alert-danger alert-dismissible" role="alert">
-                    <span class="sr-only">Error:</span>
-                    <span x-text="msg"></span>
-                    <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="Close">
-                    </button>
-                  </div>
-                </template>
-              </div>
-              {{ form.submit(class="btn btn-primary float-end px-4 modal-action") }}
-            </form>
-          {% endwith %}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="team-invite-modal" x-data="TeamInviteModal" class="modal fade">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-action text-center w-100">{% trans %}Invite Users{% endtrans %}</h2>
-          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="Close">
-          </button>
-        </div>
-        <div class="modal-body clearfix">
-          {% with form = Forms.teams.TeamInviteForm() %}
-            <form method="POST">
-              <div class="mb-3">
-                <b>{{ form.link.label(class="form-label") }}</b>
-
-                <div class="input-group mb-3">
-                  {{ form.link(id="team-invite-link", class="form-control", **{"x-ref": "link", "x-bind:value": "$store.inviteToken"}) }}
-
-                  <button class="btn btn-outline-secondary px-3" type="button" @click="copy()">
-                    <i class="fas fa-clipboard"></i>
-                  </button>
-                </div>
-
-                <small class="form-text text-muted">
-                  {% trans %}Share this link with your team members for them to join your team{% endtrans %}
-                </small>
-                <small class="form-text text-muted">
-                  {% trans %}Invite links can be re-used and expire after 1 day{% endtrans %}
-                </small>
-              </div>
-            </form>
-          {% endwith %}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="team-disband-modal" x-data="TeamDisbandModal" class="modal fade">
-    <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-action text-center w-100">{% trans %}Disband Team{% endtrans %}</h2>
-          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="Close">
-          </button>
-        </div>
-        <div class="modal-body">
-          <p class="mb-0">{% trans %}Are you sure you want to disband your team?{% endtrans %}</p>
-
-          <div class="mt-3">
-            <template x-for="(msg, idx) in errors" :key="idx">
-              <div class="alert alert-danger" role="alert">
-                <span class="sr-only">{% trans %}Error:{% endtrans %}</span>
-                <span x-text="msg"></span>
-              </div>
-            </template>
-          </div>
-
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-danger" data-bs-dismiss="modal">{% trans %}No{% endtrans %}</button>
-          <button type="button" class="btn btn-primary" @click="disbandTeam()" :disabled="errors.length > 0">{% trans %}Yes{% endtrans %}</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="jumbotron">
-    <div class="container">
-      <h1 id="team-id" team-id="{{ team.id }}">{{ team.name }}</h1>
+    <div class="text-center mt-3">
       {% if team.oauth_id %}
-        <a href="https://majorleaguecyber.org/t/{{ team.name }}">
-          <h3><span class="badge bg-primary">{% trans %}Official{% endtrans %}</span></h3>
+        <a href="https://majorleaguecyber.org/t/{{ team.name }}" class="nx-team-badge">
+          {% trans %}Official{% endtrans %}
         </a>
       {% endif %}
 
       {% if team.affiliation %}
-        <h3 class="d-inline-block">
-          <span class="badge bg-primary">{{ team.affiliation }}</span>
-        </h3>
+        <span class="nx-team-badge">{{ team.affiliation }}</span>
       {% endif %}
 
       {% if team.country %}
-        <h3 class="d-inline-block">
-          <span class="badge bg-primary">
-            <i class="flag-{{ team.country.lower() }}"></i>
-            {{ lookup_country_code(team.country) }}
-          </span>
-        </h3>
+        <span class="nx-team-badge">
+          <i class="flag-{{ team.country.lower() }}"></i>
+          {{ lookup_country_code(team.country) }}
+        </span>
       {% endif %}
 
       {% if team.bracket_id %}
-        <div class="pt-2">
-          <h2>
-            <span class="badge text-bg-light">
-              {{ team.bracket.name }}
-            </span>
-          </h2>
+        <span class="nx-team-badge" style="background: linear-gradient(135deg, var(--nx-text-dim), var(--nx-border));">
+          {{ team.bracket.name }}
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="text-center">
+      {% for field in team.fields %}
+        <div class="nx-team-field">
+          {{ field.name }}: <span>{{ field.value }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if team.fields %}
+      <hr class="nx-divider">
+    {% endif %}
+
+    <div class="nx-team-stats">
+      {% if scores_visible() %}
+        {% if place %}
+          <div class="nx-stat-item">
+            <span class="nx-stat-value">{{ place }}</span>
+            <span class="nx-stat-label">place</span>
+          </div>
+        {% endif %}
+      {% endif %}
+      
+      {% if score %}
+        <div class="nx-stat-item">
+          <span class="nx-stat-value">{{ score }}</span>
+          <span class="nx-stat-label">points</span>
         </div>
       {% endif %}
+      
+      <div class="nx-stat-item">
+        <span class="nx-stat-value">{{ team.members | length }}</span>
+        <span class="nx-stat-label">members</span>
+      </div>
+      
+      {% if solves %}
+        <div class="nx-stat-item">
+          <span class="nx-stat-value">{{ solves | length }}</span>
+          <span class="nx-stat-label">solves</span>
+        </div>
+      {% endif %}
+    </div>
 
-      {% for field in team.fields %}
-        <h3 class="d-block">
-          {{ field.name }}: {{ field.value }}
-        </h3>
-      {% endfor %}
-
-      <h2 id="team-place" class="text-center">
-        {# This intentionally hides the team's place when scores are hidden because this can be their internal profile
-           and we don't want to leak their place in the CTF. #}
-        {# Public page hiding is done at the route level #}
-        {% if scores_visible() %}
-          {% if place %}
-            {{ place }}
-            <small>{% trans %}place{% endtrans %}</small>
-          {% endif %}
-        {% endif %}
-      </h2>
-
-      <h2 id="team-score" class="text-center">
-        {% if score %}
-          {{ score }}
-          <small>{% trans %}points{% endtrans %}</small>
-        {% endif %}
-      </h2>
-
-      <div x-data="CaptainMenu">
-        <a class="edit-team text-white" @click="editTeam()">
-          <i
-              class="cursor-pointer fas fa-cogs fa-2x px-2 pt-3"
-              data-bs-toggle="tooltip" data-bs-placement="top"
-              title="Edit Team"
-          ></i>
+    <div class="text-center">
+      {% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
+        <a href="{{ team.website }}" target="_blank" class="nx-website-link" data-bs-toggle="tooltip" title="{{ team.website }}" rel="noopener">
+          <i class="fas fa-external-link-alt fa-2x"></i>
         </a>
-        <a class="edit-captain text-white" @click="chooseCaptain()">
-          <i
-              class="cursor-pointer fas fa-user-tag fa-2x px-2 pt-3"
-              data-bs-toggle="tooltip" data-bs-placement="top"
-              title="Choose Captain"
-          ></i>
-        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
 
-        <a class="invite-members text-white" @click="inviteMembers()">
-          <i
-              class="cursor-pointer fas fa-ticket-alt fa-2x px-2 pt-3"
-              data-bs-toggle="tooltip" data-bs-placement="top"
-              title="Invite Users"
-          ></i>
+<div class="container" style="padding: 2rem 0;">
+  {% include "components/errors.html" %}
+
+  {% set solves = team.solves %}
+  {% set awards = team.awards %}
+
+  <!-- Team Actions (for captains) -->
+  {% if user.id == team.captain_id %}
+    <div class="nx-content-card">
+      <h3 class="nx-section-title">{% trans %}Team Management{% endtrans %}</h3>
+      <div class="nx-action-container" x-data="CaptainMenu">
+        <a class="nx-action-btn" @click="editTeam()">
+          <i class="fas fa-cogs"></i> {% trans %}Edit Team{% endtrans %}
         </a>
-        <a class="disband-team text-white" @click="disbandTeam()">
-          <i
-              class="cursor-pointer fas fa-trash-alt fa-2x px-2 pt-3"
-              data-bs-toggle="tooltip" data-bs-placement="top"
-              title="Disband Team"
-          ></i>
+        <a class="nx-action-btn" @click="chooseCaptain()">
+          <i class="fas fa-user-tag"></i> {% trans %}Choose Captain{% endtrans %}
+        </a>
+        <a class="nx-action-btn" @click="inviteMembers()">
+          <i class="fas fa-ticket-alt"></i> {% trans %}Invite Users{% endtrans %}
+        </a>
+        <a class="nx-action-btn" @click="disbandTeam()">
+          <i class="fas fa-trash-alt"></i> {% trans %}Disband Team{% endtrans %}
         </a>
       </div>
+    </div>
+  {% endif %}
 
-      <div class="pt-3">{% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
-          <a href="{{ team.website }}" target="_blank" style="color: inherit;" rel="noopener">
-            <i
-                class="fas fa-external-link-alt fa-2x px-2 pt-2"
-                data-toggle="tooltip" data-placement="top"
-                title="{{ team.website }}"
-            ></i>
-          </a>
-        {% endif %}
+  {% if solves or awards %}
+    {% if awards %}
+      <div class="nx-content-card">
+        <h3 class="nx-section-title">{% trans %}Awards{% endtrans %}</h3>
+        <div class="row">
+          {% for award in awards %}
+            <div class="col-md-3 col-sm-6">
+              <div class="nx-award-item">
+                <i class="award-icon award-{{ award.icon }} fa-2x nx-award-icon"></i>
+                <div><strong>{{ award.name }}</strong></div>
+                <div>{{ award.category or "" }}</div>
+                <div>{{ award.description or "" }}</div>
+                <div>{{ award.value }}</div>
+              </div>
+            </div>
+          {% endfor %}
         </div>
       </div>
+    {% endif %}
 
-  </div>
-
-  <div class="container">
-    {% include "components/errors.html" %}
-
-    <br>
-
-    <div class="row min-vh-25">
-      <div class="col-md-12">
-        <h3>{% trans %}Members{% endtrans %}</h3>
-        <table class="table table-striped align-middle">
-          <thead>
+    <div class="nx-content-card">
+      <h3 class="nx-section-title">{% trans %}Members{% endtrans %}</h3>
+      <table class="nx-table">
+        <thead>
           <tr>
             <th>{% trans %}User Name{% endtrans %}</th>
             <th>{% trans %}Score{% endtrans %}</th>
           </tr>
-          </thead>
-          <tbody>
-
+        </thead>
+        <tbody>
           {% for member in team.members %}
             <tr>
               <td>
                 <a href="{{ url_for('users.public', user_id=member.id) }}">
                   {{ member.name }}
                 </a>
-                {% if member.bracket_id %}
-                  <span class="badge bg-secondary ms-2">{{ member.bracket.name }}</span>
-                {% endif %}
                 {% if team.captain_id == member.id %}
-                  <span class="badge bg-primary ms-2">{% trans %}Captain{% endtrans %}</span>
+                  <span class="nx-captain-badge">{% trans %}Captain{% endtrans %}</span>
                 {% endif %}
               </td>
               <td>{{ member.score }}</td>
             </tr>
           {% endfor %}
-
-          </tbody>
-        </table>
-      </div>
+        </tbody>
+      </table>
     </div>
 
-    {% if solves or awards %}
-      {% if awards %}
-        <div class="row">
-          <div class="col-md-12">
-            <h3>{% trans %}Awards{% endtrans %}</h3>
-          </div>
-
-          {% for award in awards %}
-            <div class="col-md-3 col-sm-6">
-              <p class="text-center">
-                <i class="award-icon award-{{ award.icon }} fa-2x"></i>
-                <br>
-                <strong>{{ award.name }}</strong>
-              </p>
-              {% if award.category %}<p class="text-center">{{ award.category }}</p>{% endif %}
-              {% if award.description %}<p class="text-center">{{ award.description }}</p>{% endif %}
-              <p class="text-center">{{ award.value }}</p>
-            </div>
-          {% endfor %}
-
-        </div>
-
-        <br>
-      {% endif %}
-
-      <div class="row">
-        <div class="col-md-12">
-          <h3>{% trans %}Solves{% endtrans %}</h3>
-          <table class="table table-striped align-middle">
-            <thead>
+    <div class="nx-content-card">
+      <h3 class="nx-section-title">{% trans %}Solves{% endtrans %}</h3>
+      <table class="nx-table">
+        <thead>
+          <tr>
+            <th>{% trans %}Challenge{% endtrans %}</th>
+            <th class="d-none d-md-table-cell">{% trans %}Category{% endtrans %}</th>
+            <th>{% trans %}Value{% endtrans %}</th>
+            <th>{% trans %}Time{% endtrans %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for solve in solves %}
             <tr>
-              <th>{% trans %}Challenge{% endtrans %}</th>
-              <th class="d-none d-md-block d-lg-block">{% trans %}Category{% endtrans %}</th>
-              <th>{% trans %}Value{% endtrans %}</th>
-              <th>{% trans %}Time{% endtrans %}</th>
+              <td>
+                <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}">
+                  {{ solve.challenge.name }}
+                </a>
+              </td>
+              <td class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
+              <td>{{ solve.challenge.value }}</td>
+              <td class="solve-time">
+                <span data-time="{{ solve.date | isoformat }}"></span>
+              </td>
             </tr>
-            </thead>
-            <tbody>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-            {% for solve in solves %}
-              <tr>
-                <td>
-                  <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}">
-                    {{ solve.challenge.name }}
-                  </a>
-                </td>
-                <td class="d-none d-md-block d-lg-block">{{ solve.challenge.category }}</td>
-                <td>{{ solve.challenge.value }}</td>
-                <td class="solve-time">
-                  <span data-time="{{ solve.date | isoformat }}">{{ solve.date }}</span>
-                </td>
-              </tr>
-            {% endfor %}
-
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="clearfix"></div>
-
-      <div class="row" x-data="TeamGraphs">
-        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
-          <div class="progress">
-            <div 
-              class="progress-bar" 
-              role="progressbar" 
-              :style="{ width: `${getSolvePercentage()}%`, 'background-color': 'rgb(0, 209, 64)' }" 
-            >
-            </div>
-            <div 
-              class="progress-bar" 
-              role="progressbar" 
-              :style="{ width: `${getFailPercentage()}%`, 'background-color': 'rgb(207, 38, 0)' }"
-            >
-            </div>
+    <div class="nx-content-card" x-data="TeamGraphs">
+      <h3 class="nx-section-title">{% trans %}Statistics{% endtrans %}</h3>
+      <div class="row">
+        <div class="col-md-6 d-none d-md-block py-4">
+          <div class="nx-progress">
+            <div class="nx-progress-bar" :style="{ width: `${getSolvePercentage()}%`, 'background-color': 'var(--nx-success)' }"></div>
+            <div class="nx-progress-bar" :style="{ width: `${getFailPercentage()}%`, 'background-color': 'var(--nx-danger)' }"></div>
           </div>
           <div class="ps-2 float-start">
             <svg height="16" width="16">
-              <circle cx="8" cy="8" r="5" fill="rgb(0, 209, 64)" />
+              <circle cx="8" cy="8" r="5" fill="var(--nx-success)" />
             </svg>
             <small x-text="`Solves (${getSolvePercentage()}%)`"></small>
           </div>
           <div class="ps-2 float-start">
             <svg height="16" width="16">
-              <circle cx="8" cy="8" r="5" fill="rgb(207, 38, 0)" />
+              <circle cx="8" cy="8" r="5" fill="var(--nx-danger)" />
             </svg>
             <small x-text="`Fails (${getFailPercentage()}%)`"></small>
           </div>
         </div>
-        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
-          <div class="progress">
+        <div class="col-md-6 d-none d-md-block py-4">
+          <div class="nx-progress">
             <template x-for="category in getCategoryBreakdown()" :key="category.name">
-              <div 
-                class="progress-bar" 
-                role="progressbar" 
-                :style="{ width: `${category.percent}%`, 'background-color': category.color }"
-              >
-              </div>
+              <div class="nx-progress-bar" :style="{ width: `${category.percent}%`, 'background-color': category.color }"></div>
             </template>
           </div>
           <template x-for="category in getCategoryBreakdown()" :key="category.name">
@@ -464,37 +532,234 @@
             </div>
           </template>
         </div>
-
         <br class="clearfix">
-
-        <div class="col-md-12 d-none d-md-block d-lg-block">
+        <div class="col-md-12 d-none d-md-block py-4">
           <div id="score-graph" x-ref="scoregraph" class="w-100 d-flex align-items-center">
             <div class="text-center w-100">
-              <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+              <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner" style="color: var(--nx-cyan);"></i>
             </div>
           </div>
         </div>
       </div>
-    {% else %}
-      <div class="row min-vh-25">
-        <h3 class="opacity-50 text-center w-100 justify-content-center align-self-center">
-          {% trans %}No solves yet{% endtrans %}
-        </h3>
+    </div>
+  {% else %}
+    <div class="nx-content-card">
+      <div class="nx-empty-state">
+        {% trans %}No solves yet{% endtrans %}
       </div>
-    {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- Modals (functionality preserved) -->
+<div id="team-edit-modal" class="modal fade">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" style="background: var(--nx-bg-card); border: 1px solid var(--nx-border); border-radius: 16px; backdrop-filter: blur(10px);">
+      <div class="modal-header" style="border-bottom: 1px solid var(--nx-border);">
+        <h2 class="modal-title" style="color: var(--nx-cyan);">{% trans %}Edit Team{% endtrans %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1);"></button>
+      </div>
+
+      <div class="modal-body clearfix" x-data="TeamEditModal" style="color: var(--nx-text);">
+        {% with form = Forms.teams.TeamSettingsForm(obj=team) %}
+          {% from "macros/forms.html" import render_extra_fields %}
+          <form id="team-info-form" method="POST" @submit.prevent="updateProfile()">
+
+            <div class="mb-3">
+              <label class="form-label">{{ form.name.label.text }}</label>
+              {{ form.name(class="form-control", style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--nx-border); color: var(--nx-text);") }}
+              <small class="form-text" style="color: var(--nx-text-dim);">
+                {{ form.name.description }}
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">{{ form.password.label.text }}</label>
+              {{ form.password(class="form-control", style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--nx-border); color: var(--nx-text);") }}
+              <small class="form-text" style="color: var(--nx-text-dim);">
+                {{ form.password.description }}
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">{{ form.confirm.label.text }}</label>
+              {{ form.confirm(class="form-control", style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--nx-border); color: var(--nx-text);") }}
+              <small class="form-text" style="color: var(--nx-text-dim);">
+                {{ form.confirm.description }}
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">{{ form.website.label.text }}</label>
+              {{ form.website(class="form-control", style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--nx-border); color: var(--nx-text);") }}
+              <small class="form-text" style="color: var(--nx-text-dim);">
+                {{ form.website.description }}
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">{{ form.affiliation.label.text }}</label>
+              {{ form.affiliation(class="form-control", style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--nx-border); color: var(--nx-text);") }}
+              <small class="form-text" style="color: var(--nx-text-dim);">
+                {{ form.affiliation.description }}
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">{{ form.country.label.text }}</label>
+              {{ form.country(class="form-control", style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--nx-border); color: var(--nx-text);") }}
+              <small class="form-text" style="color: var(--nx-text-dim);">
+                {{ form.country.description }}
+              </small>
+            </div>
+
+            <hr style="border-color: var(--nx-border);">
+
+            {{ render_extra_fields(form.extra) }}
+
+            <div id="results">
+              <div class="alert alert-success alert-dismissible" role="alert" x-cloak="success" x-show="success" style="background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.3); color: #22c55e;">
+                <strong>Success!</strong>
+                {% trans %}Your team's profile has been updated{% endtrans %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+
+              <template x-for="(msg, idx) in errors" :key="idx">
+                <div class="alert alert-danger alert-dismissible" role="alert" style="background: rgba(255, 68, 68, 0.1); border-color: rgba(255, 68, 68, 0.3); color: #ff4444;">
+                  <span class="sr-only">{% trans %}Error:{% endtrans %}</span>
+                  <span x-text="msg"></span>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              </template>
+            </div>
+
+            <div class="modal-footer" style="border-top: 1px solid var(--nx-border);">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: rgba(0, 240, 255, 0.1); border-color: var(--nx-border); color: var(--nx-cyan);">Cancel</button>
+              {{ form.submit(class="btn btn-primary", style="background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple)); border: none;") }}
+            </div>
+          </form>
+        {% endwith %}
+      </div>
+    </div>
   </div>
+</div>
+
+<div id="team-captain-modal" x-data="TeamCaptainModal" class="modal fade">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background: var(--nx-bg-card); border: 1px solid var(--nx-border); border-radius: 16px; backdrop-filter: blur(10px);">
+      <div class="modal-header" style="border-bottom: 1px solid var(--nx-border);">
+        <h2 class="modal-title" style="color: var(--nx-cyan);">{% trans %}Choose Captain{% endtrans %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1);"></button>
+      </div>
+      <div class="modal-body clearfix" style="color: var(--nx-text);">
+        {% with form = Forms.teams.TeamCaptainForm(captain_id=team.captain_id) %}
+          <form id="team-captain-form" method="POST" @submit.prevent="updateCaptain()">
+            <div class="mb-3">
+              <label class="form-label">{{ form.captain_id.label.text }}</label>
+              {% for member in team.members %}
+                {# Append members to the select choices #}
+                {% set _ = form.captain_id.choices.append((member.id, member.name)) %}
+              {% endfor %}
+              {{ form.captain_id(class="form-control", style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--nx-border); color: var(--nx-text);") }}
+            </div>
+            <div id="results">
+              <div class="alert alert-success alert-dismissible" role="alert" x-cloak="success" x-show="success" style="background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.3); color: #22c55e;">
+                <strong>Success!</strong>
+                {% trans %}Your captain rights have been transferred{% endtrans %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+              <template x-for="(msg, idx) in errors" :key="idx">
+                <div class="alert alert-danger alert-dismissible" role="alert" style="background: rgba(255, 68, 68, 0.1); border-color: rgba(255, 68, 68, 0.3); color: #ff4444;">
+                  <span class="sr-only">Error:</span>
+                  <span x-text="msg"></span>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              </template>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid var(--nx-border);">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: rgba(0, 240, 255, 0.1); border-color: var(--nx-border); color: var(--nx-cyan);">Cancel</button>
+              {{ form.submit(class="btn btn-primary", style="background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple)); border: none;") }}
+            </div>
+          </form>
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="team-invite-modal" x-data="TeamInviteModal" class="modal fade">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background: var(--nx-bg-card); border: 1px solid var(--nx-border); border-radius: 16px; backdrop-filter: blur(10px);">
+      <div class="modal-header" style="border-bottom: 1px solid var(--nx-border);">
+        <h2 class="modal-title" style="color: var(--nx-cyan);">{% trans %}Invite Users{% endtrans %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1);"></button>
+      </div>
+      <div class="modal-body clearfix" style="color: var(--nx-text);">
+        {% with form = Forms.teams.TeamInviteForm() %}
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label">{{ form.link.label.text }}</label>
+              <div class="input-group mb-3">
+                {{ form.link(id="team-invite-link", class="form-control", style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--nx-border); color: var(--nx-text);", **{"x-ref": "link", "x-bind:value": "$store.inviteToken"}) }}
+                <button class="btn btn-outline-secondary px-3" type="button" @click="copy()" style="background: rgba(0, 240, 255, 0.1); border-color: var(--nx-border); color: var(--nx-cyan);">
+                  <i class="fas fa-clipboard"></i>
+                </button>
+              </div>
+              <small class="form-text" style="color: var(--nx-text-dim);">
+                {% trans %}Share this link with your team members for them to join your team{% endtrans %}
+              </small>
+              <small class="form-text" style="color: var(--nx-text-dim);">
+                {% trans %}Invite links can be re-used and expire after 1 day{% endtrans %}
+              </small>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid var(--nx-border);">
+              <button type="button" class="btn btn-primary" data-bs-dismiss="modal" style="background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple)); border: none;">Close</button>
+            </div>
+          </form>
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="team-disband-modal" x-data="TeamDisbandModal" class="modal fade">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content" style="background: var(--nx-bg-card); border: 1px solid var(--nx-border); border-radius: 16px; backdrop-filter: blur(10px);">
+      <div class="modal-header" style="border-bottom: 1px solid var(--nx-border);">
+        <h2 class="modal-title" style="color: var(--nx-cyan);">{% trans %}Disband Team{% endtrans %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1);"></button>
+      </div>
+      <div class="modal-body" style="color: var(--nx-text);">
+        <p class="mb-0">{% trans %}Are you sure you want to disband your team?{% endtrans %}</p>
+        <div class="mt-3">
+          <template x-for="(msg, idx) in errors" :key="idx">
+            <div class="alert alert-danger" role="alert" style="background: rgba(255, 68, 68, 0.1); border-color: rgba(255, 68, 68, 0.3); color: #ff4444;">
+              <span class="sr-only">{% trans %}Error:{% endtrans %}</span>
+              <span x-text="msg"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top: 1px solid var(--nx-border);">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: rgba(0, 240, 255, 0.1); border-color: var(--nx-border); color: var(--nx-cyan);">{% trans %}No{% endtrans %}</button>
+        <button type="button" class="btn btn-danger" @click="disbandTeam()" :disabled="errors.length > 0" style="background: linear-gradient(135deg, #ff4444, #cc0000); border: none;">{% trans %}Yes{% endtrans %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 {% endblock %}
 
 {% block scripts %}
   <script>
-      window.stats_data = {{ {
-        'type': 'team',
-        'id': team.id,
-        'name': team.name,
-        'account_id': 'me',
-      } | tojson }};
+    window.stats_data = {{ {
+      'type': 'team',
+      'id': team.id,
+      'name': team.name,
+      'account_id': 'me',
+    } | tojson }};
 
-      window.team_captain = {{ (user.id == team.captain_id) | tojson }};
+    window.team_captain = {{ (user.id == team.captain_id) | tojson }};
   </script>
   {{ Assets.js("assets/js/teams/private.js") }}
 {% endblock %}

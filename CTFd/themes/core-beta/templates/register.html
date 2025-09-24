@@ -1,83 +1,332 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
-    <div class="container">
-      <h1>
-        {% trans %}Register{% endtrans %}
-      </h1>
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --nx-cyan: #00f0ff;
+    --nx-purple: #8a2be2;
+    --nx-pink: #ff00ff;
+    --nx-bg: #000000;
+    --nx-bg-card: #0a0a0f;
+    --nx-text: #ffffff;
+    --nx-text-dim: #94a3b8;
+    --nx-border: rgba(0, 240, 255, 0.15);
+    --nx-glow: 0 0 40px rgba(0, 240, 255, 0.3);
+  }
+
+  body {
+    background: var(--nx-bg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--nx-text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .nx-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Cyberpunk Form Styling */
+  .nx-form-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2rem 0;
+  }
+
+  .nx-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    animation: grid-move 20s linear infinite;
+  }
+
+  @keyframes grid-move {
+    0% {
+      transform: translate(0, 0);
+    }
+
+    100% {
+      transform: translate(50px, 50px);
+    }
+  }
+
+  .nx-form-container {
+    position: relative;
+    z-index: 10;
+    background: var(--nx-bg-card);
+    border: 1px solid var(--nx-border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--nx-glow);
+    width: 100%;
+    max-width: 500px;
+    margin-top: 2.5rem;
+  }
+
+  .nx-form-title {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 900;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #00f0ff 0%, #8a2be2 50%, #ff00ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0, 240, 255, 0.5));
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow {
+    from {
+      filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.5));
+    }
+
+    to {
+      filter: drop-shadow(0 0 30px rgba(138, 43, 226, 0.8));
+    }
+  }
+
+  .nx-form-subtitle {
+    text-align: center;
+    font-size: 1rem;
+    color: var(--nx-text-dim);
+    margin-bottom: 2rem;
+  }
+
+  /* PEP Hours Notice */
+  .nx-pep-notice {
+    background: rgba(255, 165, 0, 0.1);
+    border: 1px solid rgba(255, 165, 0, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    color: #ffa500;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  /* Form Elements */
+  .nx-form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .nx-form-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--nx-cyan);
+  }
+
+  .nx-form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid var(--nx-border);
+    border-radius: 8px;
+    color: var(--nx-text);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .nx-form-input:focus {
+    outline: none;
+    border-color: var(--nx-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.2);
+  }
+
+  .nx-form-text {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--nx-text-dim);
+  }
+
+  .nx-btn-primary {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--nx-cyan), var(--nx-purple));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nx-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 240, 255, 0.5);
+  }
+
+  .nx-btn-secondary {
+    width: 100%;
+    padding: 1rem;
+    background: rgba(0, 240, 255, 0.1);
+    color: var(--nx-cyan);
+    border: 1px solid var(--nx-border);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 1.5rem;
+  }
+
+  .nx-btn-secondary:hover {
+    background: rgba(0, 240, 255, 0.2);
+  }
+
+  .nx-divider {
+    display: flex;
+    align-items: center;
+    margin: 2rem 0;
+    color: var(--nx-text-dim);
+  }
+
+  .nx-divider::before,
+  .nx-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--nx-border);
+  }
+
+  .nx-divider-text {
+    padding: 0 1rem;
+    font-size: 0.875rem;
+  }
+
+  .nx-terms {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 0.875rem;
+    color: var(--nx-text-dim);
+  }
+
+  .nx-terms a {
+    color: var(--nx-cyan);
+    text-decoration: none;
+  }
+
+  .nx-terms a:hover {
+    text-decoration: underline;
+  }
+
+  /* Error Messages */
+  .alert-danger {
+    background: rgba(255, 0, 0, 0.1);
+    border: 1px solid rgba(255, 0, 0, 0.3);
+    color: #ff6b6b;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 576px) {
+    .nx-form-container {
+      padding: 1.5rem;
+      margin: 1rem;
+    }
+
+    .nx-form-title {
+      font-size: 2rem;
+    }
+  }
+</style>
+
+<div class="nx-form-section">
+  <div class="nx-grid-bg"></div>
+  <div class="nx-form-container">
+    <h1 class="nx-form-title">{% trans %}Register{% endtrans %}</h1>
+    <p class="nx-form-subtitle">Join the cyber revolution</p>
+
+    {% include "components/errors.html" %}
+
+    <div class="nx-pep-notice">
+      <strong>Important:</strong> If you need PEP hours, you need to sign in with a valid Sydney University account
     </div>
-  </div>
 
-  <div class="container">
-    <div class="row">
-      <div class="col-md-6 offset-md-3">
-        {% include "components/errors.html" %}
+    {% if integrations.mlc() %}
+    <a class="nx-btn-secondary" href="{{ url_for('auth.oauth_login') }}">
+      Login with Major League Cyber
+    </a>
 
-        {% if integrations.mlc() %}
-          <a class="btn btn-secondary btn-lg btn-block w-100" href="{{ url_for('auth.oauth_login') }}">
-            Login with Major League Cyber
-          </a>
+    <div class="nx-divider">
+      <span class="nx-divider-text">or</span>
+    </div>
+    {% endif %}
 
-          <hr>
-        {% endif %}
+    {% with form = Forms.auth.RegistrationForm() %}
+    {% from "macros/forms.html" import render_extra_fields %}
 
-        {% with form = Forms.auth.RegistrationForm() %}
-
-          {% from "macros/forms.html" import render_extra_fields %}
-
-          <form method="post" accept-charset="utf-8" role="form">
-
-            <div class="mb-3">
-              <b>{{ form.name.label(class="form-label") }}</b>
-              {{ form.name(class="form-control", value=name, autocomplete="username") }}
-              <small class="form-text text-muted">
-                {% trans %}Your username on the site{% endtrans %}
-              </small>
-            </div>
-
-            <div class="mb-3">
-              <b>{{ form.email.label(class="form-label") }}</b>
-              {{ form.email(class="form-control", value=email, autocomplete="email") }}
-              <small class="form-text text-muted">
-                {% trans %}Never shown to the public{% endtrans %}
-              </small>
-            </div>
-
-            <div class="mb-3">
-              <b>{{ form.password.label(class="form-label") }}</b>
-              {{ form.password(class="form-control", value=password, autocomplete="new-password") }}
-              <small class="form-text text-muted">
-                {% trans %}Password used to log into your account{% endtrans %}
-              </small>
-            </div>
-
-            {{ form.nonce() }}
-
-            {{ render_extra_fields(form.extra) }}
-
-            <div class="row pt-3">
-              <div class="col-6 col-md-4 offset-6 offset-md-8">
-                {{ form.submit(class="btn btn-block btn-primary w-100") }}
-              </div>
-            </div>
-
-            {% if Configs.tos_or_privacy %}
-              <div class="row pt-3">
-                <div class="col-md-12 text-center">
-                  <small class="text-muted text-center">
-                    {% trans trimmed privacy_link=Configs.privacy_link, tos_link=Configs.tos_link %}
-                    By registering, you agree to the
-                    <a href="{{ privacy_link }}" target="_blank">privacy policy</a>
-                    and <a href="{{ tos_link }}" target="_blank">terms of service</a>
-                    {% endtrans %}
-                  </small>
-                </div>
-              </div>
-            {% endif %}
-          </form>
-        {% endwith %}
+    <form method="post" accept-charset="utf-8" role="form">
+      <div class="nx-form-group">
+        <label class="nx-form-label" for="name">Username</label>
+        {{ form.name(class="nx-form-input", value=name, autocomplete="username", placeholder="Enter your username") }}
+        <small class="nx-form-text">
+          {% trans %}Your username on the site{% endtrans %}
+        </small>
       </div>
-    </div>
+
+      <div class="nx-form-group">
+        <label class="nx-form-label" for="email">{{ form.email.label.text }}</label>
+        {{ form.email(class="nx-form-input", value=email, autocomplete="email", placeholder="Enter your email") }}
+        <small class="nx-form-text">
+          {% trans %}Never shown to the public{% endtrans %}
+        </small>
+      </div>
+
+      <div class="nx-form-group">
+        <label class="nx-form-label" for="password">{{ form.password.label.text }}</label>
+        {{ form.password(class="nx-form-input", value=password, autocomplete="new-password", placeholder="Create a password") }}
+        <small class="nx-form-text">
+          {% trans %}Password used to log into your account{% endtrans %}
+        </small>
+      </div>
+
+      {{ form.nonce() }}
+
+      {{ render_extra_fields(form.extra) }}
+
+      <button type="submit" class="nx-btn-primary">
+        {% trans %}Create Account{% endtrans %}
+      </button>
+
+      {% if Configs.tos_or_privacy %}
+      <div class="nx-terms">
+        {% trans trimmed privacy_link=Configs.privacy_link, tos_link=Configs.tos_link %}
+        By registering, you agree to the
+        <a href="{{ privacy_link }}" target="_blank">privacy policy</a>
+        and <a href="{{ tos_link }}" target="_blank">terms of service</a>
+        {% endtrans %}
+      </div>
+      {% endif %}
+    </form>
+    {% endwith %}
   </div>
+</div>
+
 {% endblock %}
