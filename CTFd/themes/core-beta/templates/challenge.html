@@ -285,9 +285,10 @@
     color: var(--nx-text);
   }
 
+  /* Force white text in code blocks */
   #challenge-modal-{{ challenge.id }} .hljs {
-    background: rgba(0, 0, 0, 0.9) !important;
-    color: #f8f8f2;
+    background: #000000 !important;
+    color: #ffffff !important;
   }
   
   #challenge-modal-{{ challenge.id }} .modal-body {
@@ -354,6 +355,8 @@
   #challenge-modal-{{ challenge.id }} .challenge-attribution {
     display: block;
     margin-bottom: 1rem;
+    color: var(--nx-cyan) !important;
+    opacity: 0.8;
   }
   
   #challenge-modal-{{ challenge.id }} .form-control {
@@ -463,24 +466,80 @@
     margin-bottom: 0.5rem;
   }
   
+  /* Inline code styling (single backticks) */
   #challenge-modal-{{ challenge.id }} code {
-    background: transparent;
-    border: none;
-    color: var(--nx-text);
-    padding: 0;
-    font-family: inherit;
+    background: rgba(0, 240, 255, 0.15) !important;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 4px;
+    padding: 0.2em 0.4em;
+    color: #00ff88 !important;
+    font-family: 'Courier New', 'Monaco', 'Menlo', monospace;
+    font-size: 0.9em;
+    font-weight: 600;
   }
 
+  /* Code blocks - dark with cyan accent */
   #challenge-modal-{{ challenge.id }} pre {
-    background: rgba(2, 55, 82, 0.3);
-    border: 1px solid rgba(0, 150, 200, 0.5);
-    border-radius: 8px;
-    padding: 1rem;
+    background: rgba(0, 20, 30, 0.95) !important;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    border-radius: 12px;
+    padding: 1.25rem;
     margin: 1rem 0;
     overflow-x: auto;
     font-family: 'Courier New', 'Monaco', 'Menlo', monospace;
-    font-size: 0.9rem;
-    line-height: 1.4;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #e0e0e0 !important;
+    box-shadow: 
+      0 10px 30px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(0, 240, 255, 0.1);
+  }
+  
+  #challenge-modal-{{ challenge.id }} pre code {
+    background: transparent !important;
+    border: none;
+    padding: 0;
+    color: #e0e0e0 !important;
+    font-size: 0.95rem;
+    font-weight: normal;
+  }
+  
+  /* Force all text in pre blocks to be white */
+  #challenge-modal-{{ challenge.id }} pre * {
+    color: #ffffff !important;
+  }
+  
+  /* Override highlight.js default colors with high contrast */
+  #challenge-modal-{{ challenge.id }} .hljs-keyword,
+  #challenge-modal-{{ challenge.id }} .hljs-selector-tag,
+  #challenge-modal-{{ challenge.id }} .hljs-type {
+    color: #ff79c6 !important;
+    font-weight: bold;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .hljs-string,
+  #challenge-modal-{{ challenge.id }} .hljs-doctag {
+    color: #50fa7b !important;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .hljs-number,
+  #challenge-modal-{{ challenge.id }} .hljs-literal,
+  #challenge-modal-{{ challenge.id }} .hljs-variable,
+  #challenge-modal-{{ challenge.id }} .hljs-template-variable,
+  #challenge-modal-{{ challenge.id }} .hljs-tag .hljs-attr {
+    color: #bd93f9 !important;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .hljs-comment,
+  #challenge-modal-{{ challenge.id }} .hljs-quote {
+    color: #8899aa !important;
+    font-style: italic;
+  }
+  
+  #challenge-modal-{{ challenge.id }} .hljs-function,
+  #challenge-modal-{{ challenge.id }} .hljs-built_in,
+  #challenge-modal-{{ challenge.id }} .hljs-title {
+    color: #8be9fd !important;
   }
   
   #challenge-modal-{{ challenge.id }} a {

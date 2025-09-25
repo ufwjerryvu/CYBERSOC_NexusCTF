@@ -122,9 +122,9 @@
 		<div class="container-fluid bg-warning text-center py-3">
 			<div class="row">
 				<div class="col-md-12">
-					<a class="btn btn-warning" href="{{ get_config('version_latest') }}">
+					<!-- <a class="btn btn-warning" href="{{ get_config('version_latest') }}">
 						A new CTFd version is available!
-					</a>
+					</a> -->
 				</div>
 			</div>
 		</div>
@@ -133,7 +133,7 @@
 		{% endblock %}
 	</main>
 
-	<footer class="footer pt-2">
+	<!-- <footer class="footer pt-2">
 		<div class="container text-center">
 			<a href="https://ctfd.io" class="text-secondary">
 				<small class="text-muted">
@@ -144,7 +144,7 @@
 				<small class="text-muted"><br> Version {{ get_config('ctf_version') }}</small>
 			</span>
 		</div>
-	</footer>
+	</footer> -->
 
 	{% block entrypoint %}
 		{{ Assets.js("assets/js/pages/main.js", theme="admin") }}
